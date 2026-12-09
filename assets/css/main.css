@@ -540,6 +540,9 @@ h1, h2, h3 { font-weight: 400; }
 }
 .chapters__tabs button {
   font-size: var(--t-small);
+  padding: 10px 12px;
+  margin: -10px -12px;
+  text-align: left;
   color: var(--slate);
   transition: color 0.4s var(--ease);
 }
@@ -1024,9 +1027,10 @@ details[open] .plus::after { transform: rotate(0deg); }
 
   .hero { padding-top: calc(var(--hdr) + 14vh); row-gap: 64px; }
   .hero__title { grid-column: 1 / -1; font-size: clamp(4.6rem, 24vw, 9rem); align-self: start; }
-  .hero__aside { grid-column: 2 / -1; }
+  .hero { grid-template-rows: auto auto auto; row-gap: 40px; }
+  .hero__aside { grid-column: 2 / -1; grid-row: 3; margin-top: 0; }
   .hero__scroll { display: none; }
-  .hero__photo { display: none; }
+  .hero__photo { grid-column: 6 / -1; grid-row: 2; max-width: none; justify-self: stretch; }
 
   .about { height: 220vh; }
   .about__media { inset: 34% 0 0 0; }

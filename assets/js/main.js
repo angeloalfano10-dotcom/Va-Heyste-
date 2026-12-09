@@ -141,6 +141,17 @@
      Links: smooth in-page scrolling, a soft fade between pages
      ------------------------------------------------------------------------ */
 
+  function makeWipe() {
+    var el = $('.wipe');
+    if (!el) {
+      el = d.createElement('div');
+      el.className = 'wipe';
+      el.setAttribute('aria-hidden', 'true');
+      d.body.appendChild(el);
+    }
+    return el;
+  }
+
   function initLinks() {
     var veil = $('.veil');
     d.addEventListener('click', function (e) {
@@ -168,14 +179,18 @@
       if (!motion || !veil) return;
       e.preventDefault();
       if (store) store.setItem('mv-leaving', '1');
-      gsap.to(veil, { opacity: 1, duration: 0.45, ease: 'power2.inOut', onComplete: function () { w.location.href = url.href; } });
+      var x = e.clientX || w.innerWidth / 2, y = e.clientY || w.innerHeight / 2;
+      var r = Math.hypot(Math.max(x, w.innerWidth - x), Math.max(y, w.innerHeight - y));
+      var wipe = makeWipe();
+      gsap.set(wipe, { width: r * 2, height: r * 2, x: x - r, y: y - r, scale: 0, visibility: 'visible' });
+      gsap.to(wipe, { scale: 1, duration: 0.75, ease: 'expo.in', onComplete: function () { w.location.href = url.href; } });
     });
 
     w.addEventListener('pageshow', function (e) {
       if (!e.persisted || !veil) return;
       if (store) store.removeItem('mv-leaving');
       html.classList.remove('is-arriving');
-      if (motion) gsap.set(veil, { opacity: 0 });
+      if (motion) { gsap.set(veil, { opacity: 0 }); gsap.set('.wipe', { visibility: 'hidden' }); }
     });
   }
 
@@ -265,17 +280,33 @@
   function intro() {
     var veil = $('.veil');
     var tl = gsap.timeline();
-    if (html.classList.contains('is-arriving') && veil) {
+    var dots = $$('.hero__title .dot, .phero__title .dot');
+    var arriving = html.classList.contains('is-arriving') && veil;
+    if (arriving) {
       if (store) store.removeItem('mv-leaving');
-      gsap.set(veil, { opacity: 1 });
+      // Measure where the headline's dot will rest before the lines are moved.
+      var target = dots[0] ? dots[0].getBoundingClientRect() : null;
+      var tx = target ? target.left + target.width / 2 : w.innerWidth / 2;
+      var ty = target ? target.top + target.height / 2 : w.innerHeight / 2;
+      var tr = target ? target.width / 2 : 0;
+      var r = Math.hypot(Math.max(tx, w.innerWidth - tx), Math.max(ty, w.innerHeight - ty));
+      var wipe = makeWipe();
+      gsap.set(wipe, { width: r * 2, height: r * 2, x: tx - r, y: ty - r, scale: 1, visibility: 'visible' });
+      gsap.set(veil, { opacity: 0 });
       html.classList.remove('is-arriving');
-      tl.to(veil, { opacity: 0, duration: 0.6, ease: 'power2.out' }, 0);
+      tl.to(wipe, { scale: Math.max(tr / r, 0.001), duration: 1.1, ease: 'expo.inOut' }, 0.05);
+      if (!target) tl.set(wipe, { visibility: 'hidden' }, 1.15);
+      else gsap.set(dots, { opacity: 0 });
     }
     var lines = $$('.hero__title .line > span, .phero__title .line > span');
     gsap.set(lines, { yPercent: 105, visibility: 'visible' });
-    tl.to(lines, { yPercent: 0, duration: 1.6, ease: EASE, stagger: 0.11 }, 0.15);
-    var dots = $$('.hero__title .dot, .phero__title .dot');
-    if (dots.length) tl.fromTo(dots, { scale: 0 }, { scale: 1, duration: 1.1, ease: 'elastic.out(1, 0.55)' }, 1.05);
+    tl.to(lines, { yPercent: 0, duration: 1.6, ease: EASE, stagger: 0.11 }, arriving ? 0.75 : 0.15);
+    // The circle waits at the full stop while the words rise to meet it, then hands over.
+    if (arriving && dots.length) {
+      tl.add(function () { gsap.set(dots, { opacity: 1 }); gsap.set('.wipe', { visibility: 'hidden' }); }, 0.75 + 1.25 + 0.11 * (lines.length - 1));
+    }
+    // On arrival the shrinking circle becomes the dot; otherwise it pops in.
+    if (dots.length && !arriving) tl.fromTo(dots, { scale: 0 }, { scale: 1, duration: 1.1, ease: 'elastic.out(1, 0.55)' }, 1.05);
     tl.fromTo($$('[data-reveal-hero]'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1.2, ease: EASE, stagger: 0.1 }, 0.75);
     tl.add(initReveals, 0.2);
 

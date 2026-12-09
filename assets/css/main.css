@@ -97,6 +97,20 @@ h1, h2, h3 { font-weight: 400; }
 }
 .is-arriving .veil { opacity: 1; }
 
+/* Between pages the logo's circle grows from the click to fill the screen,
+   then shrinks into the full stop of the next page's headline. */
+.wipe {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 190;
+  border-radius: 50%;
+  background: var(--cyan);
+  pointer-events: none;
+  visibility: hidden;
+}
+.is-arriving .veil { background: var(--cyan); }
+
 /* --------------------------------------------------------------------------
    Shared type
    -------------------------------------------------------------------------- */

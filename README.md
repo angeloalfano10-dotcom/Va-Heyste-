@@ -38,7 +38,8 @@ GSAP (ScrollTrigger, SplitText) and Lenis, vendored in `assets/js/vendor/`.
   - The about statement resolves word by word as the mountain photograph rises out of the page.
   - The "How we invest" stage is pinned. Its photograph wipes, its shapes change and its terms update for each chapter.
   - A strip of photographs drifts in the closing section and speeds up with your scroll.
-- A short fade between pages.
+- Between pages, the logo's cyan circle grows from the point you clicked to fill the screen. It then shrinks into the cyan full stop of the next page's headline as the words rise to meet it.
+- Every page title ends in that cyan dot. The figures count up, and on desktop a small cyan circle follows the pointer and names the action over founder cards.
 - With reduced motion, or without JavaScript, every page is static and complete.
 
 ## Editing

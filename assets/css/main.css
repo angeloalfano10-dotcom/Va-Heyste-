@@ -586,15 +586,19 @@ h1, h2, h3 { font-weight: 400; }
 .person:last-child { grid-column: 7 / span 5; margin-top: clamp(60px, 14vh, 160px); }
 .person__photo {
   aspect-ratio: 4 / 5;
-  background: var(--mist);
+  background: var(--white);
+  border: 1px solid var(--rule);
   overflow: hidden;
   display: grid;
-  place-items: center;
+  place-items: end center;
 }
+/* The portraits are shot on white: on a white card the circle disappears and
+   each founder rises from the bottom edge. */
 .person__photo img {
-  width: 74%;
-  border-radius: 50%;
-  filter: grayscale(1) contrast(1.05);
+  width: 96%;
+  margin-bottom: -16%;
+  filter: grayscale(1) contrast(1.06);
+  transform-origin: 50% 100%;
   transition: filter 0.8s var(--ease), transform 1.2s var(--ease);
 }
 .person:hover .person__photo img,
@@ -859,11 +863,13 @@ details[open] .plus::after { transform: rotate(0deg); }
   grid-row: 1 / span 2;
   align-self: center;
   aspect-ratio: 4 / 5;
-  background: var(--mist);
+  background: var(--white);
+  border: 1px solid var(--rule);
+  overflow: hidden;
   display: grid;
-  place-items: center;
+  place-items: end center;
 }
-.profile__photo img { width: 78%; border-radius: 50%; }
+.profile__photo img { width: 96%; margin-bottom: -16%; }
 .profile__meta {
   grid-column: 2 / span 7;
   display: flex;

@@ -1,34 +1,30 @@
 <!doctype html>
-<html lang="en" class="no-js no-motion">
+<html lang="en" class="no-motion">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Investment approach | MVolution Partners</title>
   <meta name="description" content="How MVolution Partners invests: up to $100 million in equity or debt for companies with significant intellectual property, and hands-on work with management.">
-  <meta name="theme-color" content="#f6f3ec">
+  <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MVolution Partners">
   <meta property="og:title" content="Investment approach | MVolution Partners">
   <meta property="og:description" content="How MVolution Partners invests: up to $100 million in equity or debt for companies with significant intellectual property, and hands-on work with management.">
-  <meta property="og:image" content="../assets/images/og.jpg">
+  <meta property="og:image" content="https://project-s11wc.vercel.app/assets/images/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../assets/images/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
-  <link rel="preload" href="../assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/css/main.css">
   <script>
     (function (d, w) {
-      var h = d.documentElement, s;
-      try { s = w.sessionStorage; } catch (e) { s = null; }
-      var still = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      h.className = still ? 'js no-motion' : 'js js-motion';
-      if (!still && s) {
-        if (false && !s.getItem('mv-seen') && !w.location.hash) h.classList.add('js-loading');
-        else if (s.getItem('mv-leaving')) h.classList.add('is-arriving');
-      }
+      var h = d.documentElement, s = null;
+      try { s = w.sessionStorage; } catch (e) {}
+      if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      h.className = 'js-motion';
+      if (s && s.getItem('mv-leaving')) h.classList.add('is-arriving');
       w.setTimeout(function () {
-        if (!w.MV_READY) { h.classList.remove('js-motion', 'js-loading', 'is-arriving'); h.classList.add('no-motion'); }
+        if (!w.MV_READY) h.className = 'no-motion';
       }, 4000);
     })(document, window);
   </script>
@@ -40,71 +36,50 @@
 </head>
 <body id="top" data-page="approach">
   <a class="skip" href="#main">Skip to content</a>
-  <div class="progress" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
-
-  <div class="loader" aria-hidden="true">
-    <div class="loader__mark">
-      <img src="../assets/images/mark.webp" width="256" height="256" alt="">
-      <svg class="loader__ring" viewBox="0 0 200 200" data-scribble="circle"><path d=""/></svg>
-    </div>
-    <p class="loader__count"><span>0</span></p>
-    <p class="loader__note mono">Growth capital<br>North America &amp; Europe</p>
-  </div>
-  <div class="curtain" aria-hidden="true"><img class="curtain__mark" src="../assets/images/mark.webp" width="256" height="256" alt=""></div>
-
-  <div class="cursor" aria-hidden="true">
-    <div class="cursor__dot"></div>
-    <div class="cursor__ring"><span class="cursor__label"></span></div>
-  </div>
+  <div class="veil" aria-hidden="true"></div>
 
   <header class="hdr" data-hdr>
     <a class="hdr__brand" href="../" aria-label="MVolution Partners, home">
       <img src="../assets/images/logo.webp" width="720" height="222" alt="MVolution Partners">
     </a>
     <nav class="hdr__nav" aria-label="Main">
-      <a class="hdr__link" href="../#about">About</a>
-      <a class="hdr__link" href="../investment-approach/" aria-current="page">Approach</a>
-      <a class="hdr__link" href="../#founders">Founders</a>
-      <a class="hdr__link" href="../contact/">Contact</a>
+      <a href="../#about">About</a>
+      <a href="../investment-approach/" aria-current="page">Investment approach</a>
+      <a href="../#founders">Founders</a>
+      <a href="../contact/">Contact</a>
     </nav>
     <div class="hdr__end">
-      <a class="hdr__cta" href="../contact/" data-magnetic><span class="roll"><span data-text="Discuss financing">Discuss financing</span></span></a>
+      <a class="hdr__cta" href="../contact/">Discuss financing</a>
       <button class="hdr__menu" type="button" aria-expanded="false" aria-controls="menu">
-        <span class="roll"><span data-text="Menu">Menu</span></span><span class="burger" aria-hidden="true"><i></i><i></i></span>
+        <span class="hdr__menu-label">Menu</span><span class="burger" aria-hidden="true"><i></i><i></i></span>
       </button>
     </div>
   </header>
 
   <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" inert>
-    <div class="menu__top">
-      <a href="../" aria-label="MVolution Partners, home"><img src="../assets/images/logo-light.webp" width="720" height="222" alt="MVolution Partners"></a>
-      <button class="menu__close" type="button"><span class="roll"><span data-text="Close">Close</span></span><span class="menu__x" aria-hidden="true"></span></button>
-    </div>
     <nav class="menu__links" aria-label="Site">
-      <a class="menu__link" href="../"><small>01</small><span><em>Home</em></span></a>
-      <a class="menu__link" href="../investment-approach/"><small>02</small><span><em>Investment approach</em></span></a>
-      <a class="menu__link" href="../#founders"><small>03</small><span><em>Founders</em></span></a>
-      <a class="menu__link" href="../contact/"><small>04</small><span><em>Contact</em></span></a>
+      <a href="../">Home</a>
+      <a href="../investment-approach/">Investment approach</a>
+      <a href="../#founders">Founders</a>
+      <a href="../contact/">Contact</a>
     </nav>
-    <div class="menu__foot mono">
-      <span>Remote-first &middot; North America &amp; Europe</span>
-      <a href="mailto:mike@mvolutionpartners.com">mike@mvolutionpartners.com</a>
-      <a href="mailto:vincent@mvolutionpartners.com">vincent@mvolutionpartners.com</a>
+    <div class="menu__foot">
+      <p>North America<br><a href="mailto:mike@mvolutionpartners.com">mike@mvolutionpartners.com</a></p>
+      <p>Europe<br><a href="mailto:vincent@mvolutionpartners.com">vincent@mvolutionpartners.com</a></p>
     </div>
   </div>
 
   <main id="main" tabindex="-1">
-    <section class="page-hero wrap" aria-labelledby="page-title">
-      <p class="eyebrow page-hero__eyebrow" data-fade><span class="dot" aria-hidden="true"></span>Investment approach</p>
-      <h1 class="page-hero__title" id="page-title"><span class="hero__line"><span>How we</span></span><span class="hero__line"><span><em>invest.</em></span></span></h1>
-      <div class="page-hero__aside" data-hero-aside>
+    <section class="phero" aria-labelledby="page-title" data-hero>
+      <h1 class="phero__title" id="page-title"><span class="line"><span>How we</span></span><span class="line"><span>invest</span></span></h1>
+      <div class="phero__aside" data-reveal-hero>
         <p>Up to $100&nbsp;million in growth capital for companies with significant intellectual property in North America and Europe. We consider both equity and debt.</p>
-        <a class="ulink" href="../contact/">Contact a founding partner<span class="arrow" aria-hidden="true">&rarr;</span></a>
+        <a class="ulink" href="../contact/">Contact a founding partner</a>
       </div>
     </section>
+    <figure class="band" aria-hidden="true" data-band><img src="../assets/images/photos/lake-band-1920.webp" srcset="../assets/images/photos/lake-band-1100.webp 1100w, ../assets/images/photos/lake-band-1920.webp 1920w" sizes="100vw" alt="" loading="lazy" decoding="async"></figure>
 
-    <div class="wrap reading">
+    <div class="reading">
       <nav class="toc" aria-label="On this page" data-toc>
         <a href="#investment-fit">Investment fit</a>
         <a href="#financing">Equity and debt</a>
@@ -113,52 +88,37 @@
       </nav>
       <div class="reading__body">
         <section class="chapter" id="investment-fit" aria-labelledby="fit-title">
-          <p class="chapter__n mono" data-fade>01 &mdash; Fit</p>
-          <h2 class="h-lg" id="fit-title" data-split>Where intellectual property drives the business.</h2>
+          <h2 id="fit-title" data-split>Where intellectual property drives the business</h2>
           <p data-fade>We focus on businesses with significant intellectual property assets. To understand an opportunity, we look at how the company uses those assets and how the financing would support the next stage of growth.</p>
           <p data-fade>A useful introduction explains what the company sells, the role of its IP, and what management plans to do with new capital. It helps to describe the milestones the business is working toward and what it needs to reach them.</p>
         </section>
 
         <section class="chapter" id="financing" aria-labelledby="financing-title">
-          <p class="chapter__n mono" data-fade>02 &mdash; Structure</p>
-          <h2 class="h-lg" id="financing-title" data-split>Two ways to fund growth.</h2>
+          <h2 id="financing-title" data-split>Two ways to fund growth</h2>
           <p data-fade>Both structures can fund growth, but they affect ownership and cash flow differently. We consider the use of proceeds, existing financing, and how the business expects to fund its plans over time.</p>
           <div class="compare">
-            <article class="compare__card" data-stat>
-              <span class="edges" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-              <div class="compare__glyph glyph-equity" aria-hidden="true"><i></i><i></i></div>
-              <div>
-                <h3>Equity</h3>
-                <p>Capital in exchange for an ownership interest. The discussion covers what the new capital will fund and how the investment affects existing owners.</p>
-              </div>
-            </article>
-            <article class="compare__card" data-stat>
-              <span class="edges" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-              <div class="compare__glyph glyph-debt" aria-hidden="true"><i></i><i></i><i></i></div>
-              <div>
-                <h3>Debt</h3>
-                <p>Capital with a repayment obligation. Cash flow, existing borrowing, and the timing of the growth plan help frame the discussion.</p>
-              </div>
-            </article>
+            <figure class="compare__item" data-fade>
+              <div class="compare__fig" data-glyph><div class="glyph glyph--equity"><i></i><i></i><i></i></div></div>
+              <figcaption><h3>Equity</h3><p>Capital in exchange for an ownership interest. The discussion covers what the new capital will fund and how the investment affects existing owners.</p></figcaption>
+            </figure>
+            <figure class="compare__item" data-fade>
+              <div class="compare__fig" data-glyph><div class="glyph glyph--debt"><i></i><i></i><i></i><i></i></div></div>
+              <figcaption><h3>Debt</h3><p>Capital with a repayment obligation. Cash flow, existing borrowing, and the timing of the growth plan help frame the discussion.</p></figcaption>
+            </figure>
           </div>
         </section>
 
         <section class="chapter" id="working-together" aria-labelledby="together-title">
-          <p class="chapter__n mono" data-fade>03 &mdash; Partnership</p>
-          <h2 class="h-lg" id="together-title" data-split>More than financing.</h2>
+          <h2 id="together-title" data-split>More than financing</h2>
+          <div class="chapter__fig compare__fig" data-glyph><div class="glyph glyph--together"><i></i><i></i></div></div>
           <p data-fade>We work with portfolio companies on operations, strategy, and sustainability. The priorities depend on the business. For one management team, the discussion might center on operating performance. For another, it might be pricing or sales execution.</p>
-          <div class="pillars" data-fade>
-            <div><p class="mono muted">Operations</p><h3>Operating performance</h3><p class="muted">Efficiency and execution, shaped by experience across 25 portfolio companies at HgCapital.</p></div>
-            <div><p class="mono muted">Commercial</p><h3>Strategy &amp; pricing</h3><p class="muted">Pricing, sales initiatives and the plan the capital is meant to accelerate.</p></div>
-            <div><p class="mono muted">Sustainability</p><h3>Responsible growth</h3><p class="muted">Both founders hold the CFA Institute Certificate in ESG Investing.</p></div>
-          </div>
           <p data-fade>Mike brings experience in secured financing and intellectual property monetization from Morgan Stanley and in healthcare growth capital from CRG. Vincent has worked on portfolio operations at HgCapital, including pricing, sales initiatives, and operational efficiency.</p>
-          <span data-fade><a class="ulink" href="../#founders">Meet the founding partners<span class="arrow" aria-hidden="true">&rarr;</span></a></span>
+          <p data-fade>Both founding partners hold the CFA Institute Certificate in ESG Investing. Sustainability is part of the work alongside commercial and operating priorities.</p>
+          <span data-fade><a class="ulink" href="../#founders">Meet the founding partners</a></span>
         </section>
 
         <section class="chapter" id="questions" aria-labelledby="questions-title">
-          <p class="chapter__n mono" data-fade>04 &mdash; Questions</p>
-          <h2 class="h-lg" id="questions-title" data-split>Common questions.</h2>
+          <h2 id="questions-title" data-split>Common questions</h2>
           <div class="faq" data-fade>
             <details>
               <summary>Do I need to choose equity or debt before reaching out?<span class="plus" aria-hidden="true"></span></summary>
@@ -177,48 +137,22 @@
       </div>
     </div>
 
-    <section class="cta wrap" aria-labelledby="cta-title">
-      <p class="eyebrow" data-fade><span class="dot" aria-hidden="true"></span>Start a conversation</p>
-      <h2 class="h-xl" id="cta-title" data-fade>Tell us what you&rsquo;re building <span class="marked">next<svg class="scribble scribble--under" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true" data-scribble="under"><path d=""/></svg></span>.</h2>
-      <span data-fade><a class="btn" href="../contact/" data-magnetic><span class="roll"><span data-text="Contact a founding partner">Contact a founding partner</span></span><span class="btn__dot" aria-hidden="true"></span></a></span>
+    <section class="close close--short" aria-labelledby="close-title">
+      <h2 class="statement" id="close-title" data-split>Tell us what you want to fund next.</h2>
+      <span data-fade><a class="ulink" href="../contact/">Contact a founding partner</a></span>
     </section>
   </main>
 
-  <footer class="ftr" data-theme="dark">
-    <div class="wrap">
-      <div class="ftr__cols">
-        <p class="ftr__lead">Growth capital for companies built on intellectual property.</p>
-        <div class="ftr__col">
-          <h3 class="mono">Explore</h3>
-          <a class="ulink" href="../investment-approach/">Investment approach</a>
-          <a class="ulink" href="../#founders">Founders</a>
-          <a class="ulink" href="../contact/">Contact</a>
-        </div>
-        <div class="ftr__col">
-          <h3 class="mono">North America</h3>
-          <p>Mike Weinmann</p>
-          <a class="ulink" href="mailto:mike@mvolutionpartners.com">mike@mvolutionpartners.com</a>
-          <a class="ulink" href="https://www.linkedin.com/in/michael-weinmann-4682106/" rel="noopener">LinkedIn</a>
-        </div>
-        <div class="ftr__col">
-          <h3 class="mono">Europe</h3>
-          <p>Vincent Van Heyste</p>
-          <a class="ulink" href="mailto:vincent@mvolutionpartners.com">vincent@mvolutionpartners.com</a>
-          <a class="ulink" href="https://www.linkedin.com/in/vincent-van-heyste-b09201/" rel="noopener">LinkedIn</a>
-        </div>
-      </div>
-      <p class="ftr__word" aria-hidden="true" data-footer-word><span>M</span><span><em>V</em></span><span>o</span><span>l</span><span>u</span><span>t</span><span>i</span><span>o</span><span>n</span></p>
-      <div class="ftr__base mono">
-        <span>&copy; 2026 MVolution Partners</span>
-        <span>Remote-first &middot; North America &amp; Europe</span>
-        <a class="to-top" href="#top" data-to-top>
-          <span class="roll"><span data-text="Back to top">Back to top</span></span>
-          <span class="to-top__ring" aria-hidden="true">
-            <svg viewBox="0 0 40 40"><circle class="track" cx="20" cy="20" r="18"/><circle class="fill" cx="20" cy="20" r="18"/></svg>
-            <i>&uarr;</i>
-          </span>
-        </a>
-      </div>
+  <footer class="ftr">
+    <div class="ftr__inner">
+      <nav class="ftr__links" aria-label="Footer">
+        <a href="../investment-approach/">Investment approach</a>
+        <a href="../#founders">Founders</a>
+        <a href="../contact/">Contact</a>
+        <a href="https://www.linkedin.com/in/michael-weinmann-4682106/" rel="noopener">Mike Weinmann on LinkedIn</a>
+        <a href="https://www.linkedin.com/in/vincent-van-heyste-b09201/" rel="noopener">Vincent Van Heyste on LinkedIn</a>
+      </nav>
+      <p class="ftr__legal">&copy; 2026 MVolution Partners. Remote-first, investing in North America and Europe.</p>
     </div>
   </footer>
 </body>

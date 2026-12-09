@@ -1,6 +1,6 @@
 # MVolution Partners website
 
-A static, hand-built website for MVolution Partners. It has no build step and no framework: plain HTML, one stylesheet and one script.
+A static, hand-built website for MVolution Partners. It has no build step and no framework: plain HTML, one stylesheet and three small scripts. It deploys to Vercel from this branch.
 
 ## Preview
 
@@ -8,52 +8,39 @@ A static, hand-built website for MVolution Partners. It has no build step and no
 python3 -m http.server 3000
 ```
 
-Open <http://localhost:3000/>. Serve the folder as the site root with directory index support (Netlify, Vercel, S3, any static host). Missing pages fall back to `404.html`.
+Open <http://localhost:3000/>.
 
 ## Pages
 
 | Path | Page |
 | --- | --- |
-| `/` | Home: hero, about, figures, investment chapters, founders, regions, contact |
+| `/` | Home: hero, about the firm, figures, how we invest, founders, contact |
 | `/investment-approach/` | Investment fit, equity and debt, working with management, common questions |
 | `/contact/` | Regional contacts and what to include in a first email |
-| `/mike-weinmann/` | Biography |
-| `/vincent-van-heyste/` | Biography |
+| `/mike-weinmann/`, `/vincent-van-heyste/` | Biographies |
 
 ## Design
 
-The site combines the quiet, structural motion of Tresmares Capital with the editorial warmth of Sequoia:
-
-- **Palette:** cream paper (`#f6f3ec`), the brand navy (`#11284c`) as ink, and the logo's cyan (`#36c5f2`) as the single accent.
-- **Type:** Newsreader (display serif), Inter Tight (text), DM Mono (labels). All are self-hosted, and their OFL licenses are in `assets/fonts/`.
-- **Graphics:** everything is generated in code, so nothing depends on stock photography:
-  - **Terrain:** ridgelines drawn on a canvas, which drift like mist and rise as you scroll.
-  - **Chapters:** cyan forms that morph between Equity (a stake drawn out of a whole), Debt (a repayment schedule) and Working together (two overlapping circles). Procedurally grown branch drawings draw themselves as you scroll.
-  - **Map:** a dot map of North America and Europe, with the line between them. The dots come from Natural Earth via `tools/build-map.cjs`.
-  - **Strokes:** hand-drawn strokes that are slightly different on every visit.
+- **Palette:** white paper, light grey panels, the brand navy (`#11284c`) as ink, and the logo's cyan (`#36c5f2`) as flat shapes.
+- **Type:** Archivo throughout, self-hosted, with its OFL license in `assets/fonts/`.
+- **Photography:** Ansel Adams' National Park Service photographs, which are public domain (see `assets/images/photos/SOURCES.md`). They are toned to soft greys.
+- **Shapes:** built from the logo's circle. They change form as you scroll through the three ways the firm invests:
+  - Equity: a whole, with one quarter drawn out as the stake.
+  - Debt: a repayment schedule that steps down.
+  - Working with management: two overlapping circles.
 
 ## Motion
 
-Built with GSAP (ScrollTrigger, SplitText) and Lenis smooth scrolling, all vendored in `assets/js/vendor/`.
+GSAP (ScrollTrigger, SplitText) and Lenis, vendored in `assets/js/vendor/`.
 
-- A preloader on the first visit of a session, then a navy curtain between pages.
-- Masked line reveals on headings, a word-by-word statement, and counting figures with drawn card edges.
-- A pinned chapter stage with a passing wipe, morphing forms and growing drawings.
-- A custom cursor with labels (Read, Email, Next), magnetic buttons, rolling link labels, and a marquee that follows scroll direction and leans with speed.
-- A header that hides on the way down and returns on the way up, a scroll progress hairline, and a back-to-top ring.
+- Each page opens with its headline rising line by line.
+- On the homepage:
+  - The about statement resolves word by word as the mountain photograph rises out of the page.
+  - The "How we invest" stage is pinned. Its photograph wipes, its shapes change and its terms update for each chapter.
+  - A strip of photographs drifts in the closing section and speeds up with your scroll.
+- A short fade between pages.
+- With reduced motion, or without JavaScript, every page is static and complete.
 
-**Fallbacks:**
+## Editing
 
-- With reduced motion, or without JavaScript, every page is complete and static. The chapters become three readable columns.
-- If the scripts fail to load, a four-second guard in the page head reveals everything.
-
-## Editing content
-
-Each page is a self-contained HTML file; the header, menu and footer are repeated in each. Copy is drawn from the firm's published materials and the founders' biographies. Images in `assets/images/` were prepared from the original website's high-resolution files.
-
-To rebuild the map data:
-
-```sh
-npm i --no-save topojson-client d3-geo world-atlas
-node tools/build-map.cjs
-```
+Each page is a self-contained HTML file; the header and footer are repeated in each. Copy comes from the firm's published materials and the founders' biographies.

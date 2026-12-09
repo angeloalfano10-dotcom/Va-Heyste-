@@ -339,8 +339,9 @@
     var statement = $('[data-words]', section);
 
     var split = SplitText.create(statement, { type: 'words', aria: 'none' });
-    gsap.fromTo(split.words, { opacity: 0.22 }, {
-      opacity: 1, ease: 'none', stagger: 0.1,
+    // Words deepen to ink as you read. The starting grey still meets AA for large text (3:1).
+    gsap.fromTo(split.words, { color: '#8593a8' }, {
+      color: '#11284c', ease: 'none', stagger: 0.1,
       scrollTrigger: { trigger: section, start: 'top 40%', end: 'top -40%', scrub: 0.5 }
     });
     gsap.fromTo(media, { yPercent: 22 }, {

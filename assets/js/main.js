@@ -274,6 +274,8 @@
     var lines = $$('.hero__title .line > span, .phero__title .line > span');
     gsap.set(lines, { yPercent: 105, visibility: 'visible' });
     tl.to(lines, { yPercent: 0, duration: 1.6, ease: EASE, stagger: 0.11 }, 0.15);
+    var dots = $$('.hero__title .dot, .phero__title .dot');
+    if (dots.length) tl.fromTo(dots, { scale: 0 }, { scale: 1, duration: 1.1, ease: 'elastic.out(1, 0.55)' }, 1.05);
     tl.fromTo($$('[data-reveal-hero]'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1.2, ease: EASE, stagger: 0.1 }, 0.75);
     tl.add(initReveals, 0.2);
 
@@ -318,13 +320,60 @@
      Facts and founders
      ------------------------------------------------------------------------ */
 
+  // "$40bn+" counts from $0bn+ to $40bn+, keeping the prefix, suffix and decimals.
+  function countUp(el, delay) {
+    if (!el || el._counted) return;
+    var m = el.textContent.match(/^(\D*)([\d.]+)(.*)$/);
+    if (!m) return;
+    el._counted = true;
+    var target = parseFloat(m[2]);
+    var decimals = (m[2].split('.')[1] || '').length;
+    var o = { v: 0 };
+    el.style.minWidth = el.offsetWidth + 'px';
+    el.textContent = m[1] + (0).toFixed(decimals) + m[3];
+    gsap.to(o, {
+      v: target, duration: 1.8, delay: delay || 0, ease: 'expo.out',
+      onUpdate: function () { el.textContent = m[1] + o.v.toFixed(decimals) + m[3]; }
+    });
+  }
+
+  function initProfileFigures() {
+    $$('.figures .stat__num').forEach(function (el) {
+      ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: function () { countUp(el, 0.1); } });
+    });
+  }
+
+  function initCursor() {
+    if (!w.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var c = d.createElement('div');
+    c.className = 'cursor is-hidden';
+    c.setAttribute('aria-hidden', 'true');
+    c.innerHTML = '<div class="cursor__disc"><span></span></div>';
+    d.body.appendChild(c);
+    var label = $('span', c);
+    var xTo = gsap.quickTo(c, 'x', { duration: 0.45, ease: 'power3' });
+    var yTo = gsap.quickTo(c, 'y', { duration: 0.45, ease: 'power3' });
+    w.addEventListener('pointermove', function (e) { xTo(e.clientX); yTo(e.clientY); c.classList.remove('is-hidden'); }, { passive: true });
+    d.documentElement.addEventListener('pointerleave', function () { c.classList.add('is-hidden'); });
+    d.addEventListener('pointerover', function (e) {
+      var t = e.target;
+      var named = t.closest && t.closest('[data-cursor]');
+      var link = t.closest && t.closest('a, button, summary');
+      if (named) { label.textContent = named.getAttribute('data-cursor'); c.className = 'cursor is-label'; }
+      else c.className = link ? 'cursor is-link' : 'cursor';
+    });
+  }
+
   function initFacts() {
     var cards = $$('.facts__cards .stat');
     if (!cards.length) return;
     gsap.set(cards, { opacity: 0, y: 30 });
     ScrollTrigger.batch(cards, {
       start: 'top 88%', once: true,
-      onEnter: function (batch) { gsap.to(batch, { opacity: 1, y: 0, duration: 1.2, ease: EASE, stagger: 0.12 }); }
+      onEnter: function (batch) {
+        gsap.to(batch, { opacity: 1, y: 0, duration: 1.2, ease: EASE, stagger: 0.12 });
+        batch.forEach(function (card, k) { countUp($('.stat__num', card), 0.15 + k * 0.12); });
+      }
     });
     gsap.to($$('.facts__cards > :nth-child(even)'), {
       yPercent: -12, ease: 'none',
@@ -559,6 +608,8 @@
     initChapters();
     initPeople();
     initGlyphs();
+    initProfileFigures();
+    initCursor();
     initStrip();
     initBands();
     intro();

@@ -126,6 +126,49 @@ h1, h2, h3 { font-weight: 400; }
 
 .split-line { padding-bottom: 0.08em; margin-bottom: -0.08em; }
 
+.dot {
+  display: inline-block;
+  width: 0.17em;
+  height: 0.17em;
+  margin-left: 0.05em;
+  border-radius: 50%;
+  background: var(--cyan);
+  vertical-align: baseline;
+}
+
+/* Pointer: a small cyan circle that opens to name what a click will do.
+   The outer element follows the pointer; the inner disc changes size. */
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 300;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.cursor__disc {
+  position: absolute;
+  left: -38px;
+  top: -38px;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--cyan);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  transform: scale(0.14);
+  transition: transform 0.5s var(--ease);
+}
+.cursor__disc span { opacity: 0; transition: opacity 0.3s; }
+.cursor.is-link .cursor__disc { transform: scale(0.32); }
+.cursor.is-label .cursor__disc { transform: scale(1); }
+.cursor.is-label .cursor__disc span { opacity: 1; }
+.cursor.is-hidden .cursor__disc { transform: scale(0); }
+
 /* Underlined text link: the rule slides out and back on hover. */
 .ulink {
   position: relative;
@@ -323,7 +366,7 @@ h1, h2, h3 { font-weight: 400; }
   grid-row: 2;
   align-self: end;
   font-size: var(--t-small);
-  color: #a3adbb;
+  color: #66768d;
 }
 
 /* --------------------------------------------------------------------------
@@ -465,7 +508,7 @@ h1, h2, h3 { font-weight: 400; }
 }
 .chapters__tabs button {
   font-size: var(--t-small);
-  color: #8e9aac;
+  color: #66768d;
   transition: color 0.4s var(--ease);
 }
 .chapters__tabs button:hover,
@@ -719,7 +762,7 @@ h1, h2, h3 { font-weight: 400; }
   gap: 8px;
   font-size: var(--t-small);
 }
-.toc a { color: #8e9aac; transition: color 0.4s var(--ease); }
+.toc a { color: #66768d; transition: color 0.4s var(--ease); }
 .toc a:hover, .toc a.is-active { color: var(--ink); }
 .reading__body {
   grid-column: 5 / span 7;

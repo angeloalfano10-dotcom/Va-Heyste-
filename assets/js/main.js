@@ -103,7 +103,7 @@
       else if (kind === 'under') dAttr = underPath(seed);
       else dAttr = loopPath(100, 100, 90, 88, seed);
       path.setAttribute('d', dAttr);
-      var len = path.getTotalLength();
+      var len = Math.ceil(path.getTotalLength() * 1.03);
       path.style.strokeDasharray = len + ' ' + (len + 2);
       path.style.strokeDashoffset = motion ? len : 0;
       path._len = len;
@@ -856,11 +856,12 @@
     art.innerHTML = [0, 1, 2].map(function (k) { return branchSVG(41 + k * 131, k); }).join('');
     var drawings = $$('svg', art).map(function (svg) {
       var path = $('path', svg);
-      var len = path.getTotalLength();
+      // getTotalLength runs short on long multi-curve paths; pad so the dash never ends early.
+      var len = Math.ceil(path.getTotalLength() * 1.08);
       path.style.strokeDasharray = len + ' ' + len;
       path.style.strokeDashoffset = len;
       gsap.set(svg, { autoAlpha: 0 });
-      gsap.set($$('circle', svg), { scale: 0, transformOrigin: 'center', transformBox: 'fill-box' });
+      gsap.set($$('circle', svg), { scale: 0, transformOrigin: '50% 50%' });
       return { svg: svg, path: path, len: len, buds: $$('circle', svg), budsShown: false };
     });
 
@@ -941,12 +942,12 @@
         bars.forEach(function (b, k) { b.style.transform = 'scaleX(' + (k < idx ? 1 : k === idx ? local : 0) + ')'; });
         drawings.forEach(function (dr, k) {
           if (k !== idx) return;
-          var e = clamp(local * 1.35, 0, 1);
+          var e = clamp(local * 1.6, 0, 1);
           dr.path.style.strokeDashoffset = (dr.len * (1 - (1 - Math.pow(1 - e, 2)))).toFixed(1);
-          var show = local > 0.55;
+          var show = local > 0.64;
           if (show !== dr.budsShown) {
             dr.budsShown = show;
-            gsap.to(dr.buds, { scale: show ? 1 : 0, duration: show ? 0.7 : 0.3, ease: show ? 'back.out(2.4)' : 'power2.in', stagger: { each: 0.01, from: 'random' } });
+            gsap.to(dr.buds, { scale: show ? 1 : 0, duration: show ? 0.7 : 0.3, ease: show ? 'back.out(2.4)' : 'power2.in', stagger: { amount: 0.9, from: 'random' } });
           }
         });
         gsap.set($$('.ghost', root)[idx], { x: (0.5 - local) * 70 });
@@ -1010,6 +1011,7 @@
     var running = false;
     var t0 = performance.now();
 
+    if (motion) gsap.set(pins, { translate: 'none', xPercent: -50, yPercent: -100 });
     pins.forEach(function (pin) {
       var m = data.markers[pin.getAttribute('data-pin')];
       pin.style.left = (m[0] / data.w * 100) + '%';

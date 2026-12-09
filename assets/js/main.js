@@ -242,7 +242,7 @@
   function initReveals() {
     $$('[data-split]').forEach(function (el) {
       SplitText.create(el, {
-        type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
+        type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true, aria: 'none',
         onSplit: function (self) {
           gsap.set(el, { visibility: 'visible' });
           return gsap.from(self.lines, {
@@ -301,8 +301,8 @@
     var img = $('img', media);
     var statement = $('[data-words]', section);
 
-    var split = SplitText.create(statement, { type: 'words' });
-    gsap.fromTo(split.words, { opacity: 0.14 }, {
+    var split = SplitText.create(statement, { type: 'words', aria: 'none' });
+    gsap.fromTo(split.words, { opacity: 0.22 }, {
       opacity: 1, ease: 'none', stagger: 0.1,
       scrollTrigger: { trigger: section, start: 'top 40%', end: 'top -40%', scrub: 0.5 }
     });

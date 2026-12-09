@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" class="no-js no-motion">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mike Weinmann | MVolution Partners</title>
+  <meta name="description" content="Mike Weinmann, founding partner of MVolution Partners, covering North America.">
+  <meta name="theme-color" content="#f6f3ec">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MVolution Partners">
+  <meta property="og:title" content="Mike Weinmann | MVolution Partners">
+  <meta property="og:description" content="Mike Weinmann, founding partner of MVolution Partners, covering North America.">
+  <meta property="og:image" content="../assets/images/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/images/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="preload" href="../assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <script>
+    (function (d, w) {
+      var h = d.documentElement, s;
+      try { s = w.sessionStorage; } catch (e) { s = null; }
+      var still = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      h.className = still ? 'js no-motion' : 'js js-motion';
+      if (!still && s) {
+        if (false && !s.getItem('mv-seen') && !w.location.hash) h.classList.add('js-loading');
+        else if (s.getItem('mv-leaving')) h.classList.add('is-arriving');
+      }
+      w.setTimeout(function () {
+        if (!w.MV_READY) { h.classList.remove('js-motion', 'js-loading', 'is-arriving'); h.classList.add('no-motion'); }
+      }, 4000);
+    })(document, window);
+  </script>
+  <script src="../assets/js/vendor/gsap.min.js" defer></script>
+  <script src="../assets/js/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="../assets/js/vendor/SplitText.min.js" defer></script>
+  <script src="../assets/js/vendor/lenis.min.js" defer></script>
+  <script src="../assets/js/main.js" defer></script>
+</head>
+<body id="top" data-page="profile">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="loader" aria-hidden="true">
+    <div class="loader__mark">
+      <img src="../assets/images/mark.webp" width="256" height="256" alt="">
+      <svg class="loader__ring" viewBox="0 0 200 200" data-scribble="circle"><path d=""/></svg>
+    </div>
+    <p class="loader__count"><span>0</span></p>
+    <p class="loader__note mono">Growth capital<br>North America &amp; Europe</p>
+  </div>
+  <div class="curtain" aria-hidden="true"><img class="curtain__mark" src="../assets/images/mark.webp" width="256" height="256" alt=""></div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__dot"></div>
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+  </div>
+
+  <header class="hdr" data-hdr>
+    <a class="hdr__brand" href="../" aria-label="MVolution Partners, home">
+      <img src="../assets/images/logo.webp" width="720" height="222" alt="MVolution Partners">
+    </a>
+    <nav class="hdr__nav" aria-label="Main">
+      <a class="hdr__link" href="../#about">About</a>
+      <a class="hdr__link" href="../investment-approach/">Approach</a>
+      <a class="hdr__link" href="../#founders">Founders</a>
+      <a class="hdr__link" href="../contact/">Contact</a>
+    </nav>
+    <div class="hdr__end">
+      <a class="hdr__cta" href="../contact/" data-magnetic><span class="roll"><span data-text="Discuss financing">Discuss financing</span></span></a>
+      <button class="hdr__menu" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="roll"><span data-text="Menu">Menu</span></span><span class="burger" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" inert>
+    <div class="menu__top">
+      <a href="../" aria-label="MVolution Partners, home"><img src="../assets/images/logo-light.webp" width="720" height="222" alt="MVolution Partners"></a>
+      <button class="menu__close" type="button"><span class="roll"><span data-text="Close">Close</span></span><span class="menu__x" aria-hidden="true"></span></button>
+    </div>
+    <nav class="menu__links" aria-label="Site">
+      <a class="menu__link" href="../"><small>01</small><span><em>Home</em></span></a>
+      <a class="menu__link" href="../investment-approach/"><small>02</small><span><em>Investment approach</em></span></a>
+      <a class="menu__link" href="../#founders"><small>03</small><span><em>Founders</em></span></a>
+      <a class="menu__link" href="../contact/"><small>04</small><span><em>Contact</em></span></a>
+    </nav>
+    <div class="menu__foot mono">
+      <span>Remote-first &middot; North America &amp; Europe</span>
+      <a href="mailto:mike@mvolutionpartners.com">mike@mvolutionpartners.com</a>
+      <a href="mailto:vincent@mvolutionpartners.com">vincent@mvolutionpartners.com</a>
+    </div>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <section class="profile-hero wrap" aria-labelledby="page-title">
+      <a class="ulink back" href="../#founders" data-fade><span class="arrow" aria-hidden="true">&larr;</span>All founders</a>
+      <h1 class="profile-hero__title" id="page-title"><span class="hero__line"><span>Mike</span></span><span class="hero__line"><span><em>Weinmann</em></span></span></h1>
+      <div class="profile-hero__photo" data-hero-aside>
+        <img src="../assets/images/mike-800.webp" width="800" height="800" alt="Portrait of Mike Weinmann" fetchpriority="high">
+        <svg class="scribble" viewBox="0 0 200 200" aria-hidden="true" data-scribble="circle"><path d=""/></svg>
+      </div>
+      <div class="profile-hero__meta" data-hero-aside>
+        <span class="mono">Founding partner &middot; North America</span>
+        <a class="ulink" href="mailto:mike@mvolutionpartners.com" data-cursor="Email">Email Mike<span class="arrow" aria-hidden="true">&rarr;</span></a>
+        <a class="ulink" href="https://www.linkedin.com/in/michael-weinmann-4682106/" rel="noopener">LinkedIn<span class="arrow" aria-hidden="true">&rarr;</span></a>
+      </div>
+    </section>
+
+    <div class="wrap reading">
+      <nav class="toc" aria-label="In this biography" data-toc>
+        <a href="#experience">Experience</a>
+        <a href="#education">Education</a>
+        <a href="#interests">Interests</a>
+      </nav>
+      <div class="reading__body">
+        <section class="chapter" id="experience" aria-labelledby="experience-title">
+          <p class="chapter__n mono" data-fade>01 &mdash; Experience</p>
+          <h2 class="h-lg" id="experience-title" data-split>Twenty-three years providing capital to innovative companies.</h2>
+          <div class="figures"><article class="stat" data-stat>
+            <span class="edges" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="stat__index mono">01</span>
+            <p class="stat__num"><sup>$</sup><span data-count="3.6" data-decimals="1">3.6</span><small>bn</small></p>
+            <p class="stat__label">Principal investments</p>
+          </article><article class="stat" data-stat>
+            <span class="edges" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="stat__index mono">02</span>
+            <p class="stat__num"><sup>$</sup><span data-count="24" data-decimals="0">24</span><small>bn</small></p>
+            <p class="stat__label">Debt and equity financings closed</p>
+          </article><article class="stat" data-stat>
+            <span class="edges" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="stat__index mono">03</span>
+            <p class="stat__num"><span data-count="80" data-decimals="0">80</span><small>+</small></p>
+            <p class="stat__label">Companies that raised capital with Mike</p>
+          </article></div><ol class="timeline"><li data-fade><span class="mono">2009 &ndash; 2020</span><div><strong>CRG &middot; Partner</strong><p>Investment committee member at a healthcare growth capital firm that invested $4 billion across more than 60 companies.</p></div></li><li data-fade><span class="mono">Earlier</span><div><strong>Morgan Stanley &middot; Global Capital Markets</strong><p>Secured debt financings and IP monetizations in healthcare, technology and transportation.</p></div></li><li data-fade><span class="mono">1999</span><div><strong>Johns Hopkins University</strong><p>BS in Chemical Engineering, first in a class of 770.</p></div></li></ol><p data-fade>Mike has 23 years of experience managing private investment funds and providing capital to innovative companies. Over the course of his career, more than 80 companies have raised capital working with Mike as a principal investor or advisor. In total, Mike has been involved in $3.6 billion of principal investments, closed $24 billion of debt and equity financings, and advised on $10 billion of M&amp;A transactions.</p><p data-fade>From 2009 to 2020, Mike was a partner and investment committee member of CRG, a healthcare investment firm that provides growth capital to commercial-stage healthcare companies. During Mike&rsquo;s tenure, CRG invested $4 billion in capital across more than 60 portfolio companies, raised three long-term private funds, and completed the first-ever securitization transactions backed by a portfolio of long-term senior loans to growth stage healthcare companies.</p><p data-fade>Prior to CRG, Mike worked in Morgan Stanley&rsquo;s Global Capital Markets division, specializing in secured debt financings and intellectual property monetizations related to the healthcare, technology, and transportation industries. Mike collaborated with Vincent on multiple projects during their time at Morgan Stanley.</p>
+        </section>
+        <section class="chapter" id="education" aria-labelledby="education-title">
+          <p class="chapter__n mono" data-fade>02 &mdash; Education</p>
+          <h2 class="h-lg" id="education-title" data-split>Engineering first.</h2>
+          <p data-fade>Mike earned a Bachelor of Science in Chemical Engineering in 1999 from The Johns Hopkins University, graduating first in his class of 770. Mike holds the CFA Institute Certificate in ESG Investing.</p>
+        </section>
+        <section class="chapter" id="interests" aria-labelledby="interests-title">
+          <p class="chapter__n mono" data-fade>03 &mdash; Interests</p>
+          <h2 class="h-lg" id="interests-title" data-split>Seven Ironman triathlons.</h2>
+          <p data-fade>Mike spent his early years in Michigan before moving to Germany and graduating from the International School of D&uuml;sseldorf, where he met his wife Tamara. Together, they have lived in both the United States and Europe while raising three children. Mike is passionate about racquet and water sports, as well as endurance athletics, and has completed seven Ironman triathlons.</p>
+        </section>
+        <a class="credential" href="https://www.cfainstitute.org/programs/sustainable-investing-certificate" rel="noopener" data-fade>
+          <img src="../assets/images/esg.webp" width="228" height="228" alt="" loading="lazy" decoding="async">
+          <span>CFA Institute Certificate in ESG Investing</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <a class="next-person" href="../vincent-van-heyste/" data-cursor="Next">
+        <div>
+          <p class="next-person__label mono">Other founding partner</p>
+          <p class="next-person__name">Vincent Van Heyste</p>
+        </div>
+        <img src="../assets/images/vincent-480.webp" width="480" height="480" alt="" loading="lazy" decoding="async">
+      </a>
+    </div>
+  </main>
+
+  <footer class="ftr" data-theme="dark">
+    <div class="wrap">
+      <div class="ftr__cols">
+        <p class="ftr__lead">Growth capital for companies built on intellectual property.</p>
+        <div class="ftr__col">
+          <h3 class="mono">Explore</h3>
+          <a class="ulink" href="../investment-approach/">Investment approach</a>
+          <a class="ulink" href="../#founders">Founders</a>
+          <a class="ulink" href="../contact/">Contact</a>
+        </div>
+        <div class="ftr__col">
+          <h3 class="mono">North America</h3>
+          <p>Mike Weinmann</p>
+          <a class="ulink" href="mailto:mike@mvolutionpartners.com">mike@mvolutionpartners.com</a>
+          <a class="ulink" href="https://www.linkedin.com/in/michael-weinmann-4682106/" rel="noopener">LinkedIn</a>
+        </div>
+        <div class="ftr__col">
+          <h3 class="mono">Europe</h3>
+          <p>Vincent Van Heyste</p>
+          <a class="ulink" href="mailto:vincent@mvolutionpartners.com">vincent@mvolutionpartners.com</a>
+          <a class="ulink" href="https://www.linkedin.com/in/vincent-van-heyste-b09201/" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+      <p class="ftr__word" aria-hidden="true" data-footer-word><span>M</span><span><em>V</em></span><span>o</span><span>l</span><span>u</span><span>t</span><span>i</span><span>o</span><span>n</span></p>
+      <div class="ftr__base mono">
+        <span>&copy; 2026 MVolution Partners</span>
+        <span>Remote-first &middot; North America &amp; Europe</span>
+        <a class="to-top" href="#top" data-to-top>
+          <span class="roll"><span data-text="Back to top">Back to top</span></span>
+          <span class="to-top__ring" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><circle class="track" cx="20" cy="20" r="18"/><circle class="fill" cx="20" cy="20" r="18"/></svg>
+            <i>&uarr;</i>
+          </span>
+        </a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -11,5 +11,5 @@ Photographs by Ansel Adams for the National Park Service Mural Project (1941–4
 | river | The Tetons and the Snake River, Grand Teton National Park |
 | peak | 79-AA-E11, Two Medicine Lake, Glacier National Park |
 | lake, lake-band | 79-AA-E14, McDonald Lake, Glacier National Park |
-| summit | 79-AA-E18, Glacier National Park |
+| summit, summit-tall | 79-AA-E18, Glacier National Park (hero) |
 | face | 79-AA-E07, from Going-to-the-Sun Chalet, Glacier National Park |

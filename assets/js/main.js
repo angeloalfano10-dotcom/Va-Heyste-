@@ -307,6 +307,12 @@
     }
     // On arrival the shrinking circle becomes the dot; otherwise it pops in.
     if (dots.length && !arriving) tl.fromTo(dots, { scale: 0 }, { scale: 1, duration: 1.1, ease: 'elastic.out(1, 0.55)' }, 1.05);
+    var heroPhoto = $('[data-hero-photo]');
+    if (heroPhoto) {
+      tl.fromTo(heroPhoto, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' }, arriving ? 0.6 : 0.35)
+        .fromTo($('img', heroPhoto), { scale: 1.3 }, { scale: 1, duration: 2.2, ease: EASE }, arriving ? 0.6 : 0.35);
+      gsap.to(heroPhoto, { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true } });
+    }
     tl.fromTo($$('[data-reveal-hero]'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1.2, ease: EASE, stagger: 0.1 }, 0.75);
     tl.add(initReveals, 0.2);
 

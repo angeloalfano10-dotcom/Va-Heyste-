@@ -540,7 +540,7 @@ h1, h2, h3 { font-weight: 400; }
 }
 .chapters__tabs button {
   font-size: var(--t-small);
-  color: #66768d;
+  color: var(--slate);
   transition: color 0.4s var(--ease);
 }
 .chapters__tabs button:hover,

@@ -134,6 +134,8 @@
     if (!menu || !btn) return;
     var label = $('.hdr__menu-label', btn);
     var links = $$('.menu__links a', menu);
+    // Everything the keyboard can reach inside the menu, the two email addresses included.
+    var focusable = $$('a[href], button', menu);
     var spans = $$('.menu__links a > span', menu);
     var foot = $('.menu__foot', menu);
 
@@ -174,7 +176,7 @@
       if (!menuOpen) return;
       if (e.key === 'Escape') setOpen(false);
       if (e.key === 'Tab') {
-        var f = [btn].concat(links);
+        var f = [btn].concat(focusable);
         var i = f.indexOf(d.activeElement);
         if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
         else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
@@ -254,19 +256,48 @@
      Small things: copy an address, accordions, contents list
      ------------------------------------------------------------------------ */
 
+  // The button says "Copied" only when the address really is on the clipboard. If the browser
+  // refuses, the address on the page is selected instead, ready to copy by hand.
+  function copyByHand(v) {
+    var t = d.createElement('textarea');
+    t.value = v;
+    t.setAttribute('readonly', '');
+    t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    d.body.appendChild(t);
+    t.select();
+    var ok = false;
+    try { ok = d.execCommand('copy'); } catch (e) {}
+    d.body.removeChild(t);
+    return ok;
+  }
+
   function initCopy() {
     $$('[data-copy]').forEach(function (b) {
       var original = b.textContent;
+      var mail = b.closest('.region__actions');
+      mail = mail && $('.region__mail', mail);
       b.addEventListener('click', function () {
         var v = b.getAttribute('data-copy');
-        var done = function () {
-          b.textContent = 'Copied';
-          b.classList.add('is-done');
+        var say = function (text, done) {
+          b.textContent = text;
+          b.classList.toggle('is-done', done);
           clearTimeout(b._t);
-          b._t = setTimeout(function () { b.textContent = original; b.classList.remove('is-done'); }, 1800);
+          b._t = setTimeout(function () { b.textContent = original; b.classList.remove('is-done'); }, done ? 1800 : 3200);
         };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, done);
-        else done();
+        var fallback = function () {
+          if (copyByHand(v)) return say('Copied', true);
+          if (mail && w.getSelection) {
+            var range = d.createRange();
+            range.selectNodeContents(mail);
+            var sel = w.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+          say('Address selected', false);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText && w.isSecureContext !== false) {
+          navigator.clipboard.writeText(v).then(function () { say('Copied', true); }, fallback);
+        } else fallback();
       });
     });
   }
@@ -502,15 +533,21 @@
         // A first visit opens on the logo's circle alone, in the middle of a white page.
         // It takes a breath, floods the screen, and then lands as the headline's full stop.
         var cx = w.innerWidth / 2, cy = w.innerHeight / 2, R = Math.hypot(cx, cy);
+        // On a slow connection the circle has already been on screen while the page loaded
+        // (the stylesheet draws it from the first paint). Then it skips its breath and floods
+        // at once, so nobody waits twice for the headline.
+        var waited = w.performance && performance.now ? performance.now() : 0;
+        var quick = waited > 1200;
+        var flood = quick ? 0.6 : 0.85, from = quick ? 0 : 0.5;
         gsap.set(veil, { backgroundColor: '#ffffff', opacity: 1 });
         gsap.set(wipe, { width: R * 2, height: R * 2, x: cx - R, y: cy - R, scale: 9 / R, visibility: 'visible' });
         html.classList.remove('is-first');
-        tl.to(wipe, { scale: 15 / R, duration: 0.55, ease: 'power3.inOut' }, 0.05)
-          .to(wipe, { scale: 1, duration: 0.85, ease: 'expo.inOut' }, 0.5)
+        if (!quick) tl.to(wipe, { scale: 15 / R, duration: 0.55, ease: 'power3.inOut' }, 0.05);
+        lead = from + flood;
+        tl.to(wipe, { scale: 1, duration: flood, ease: 'expo.inOut' }, from)
           // The screen is all cyan now: move the circle onto the full stop without a trace.
-          .set(wipe, { width: r * 2, height: r * 2, x: tx - r, y: ty - r, scale: 1 }, 1.35)
-          .set(veil, { opacity: 0, clearProps: 'backgroundColor' }, 1.35);
-        lead = 1.35;
+          .set(wipe, { width: r * 2, height: r * 2, x: tx - r, y: ty - r, scale: 1 }, lead)
+          .set(veil, { opacity: 0, clearProps: 'backgroundColor' }, lead);
       } else {
         gsap.set(wipe, { width: r * 2, height: r * 2, x: tx - r, y: ty - r, scale: 1, visibility: 'visible' });
         gsap.set(veil, { opacity: 0 });
@@ -1059,15 +1096,23 @@
     var label = $('span', c);
     var cx = gsap.quickTo(c, 'x', { duration: 0.45, ease: 'power3' });
     var cy = gsap.quickTo(c, 'y', { duration: 0.45, ease: 'power3' });
-    w.addEventListener('pointermove', function (e) { cx(e.clientX); cy(e.clientY); c.classList.remove('is-hidden'); }, { passive: true });
-    d.documentElement.addEventListener('pointerleave', function () { c.classList.add('is-hidden'); });
+    // The circle shows only once the pointer has really moved over the page. Content scrolling
+    // under a pointer that has not moved yet fires pointerover too, and would otherwise
+    // reveal the circle in the top-left corner, where it starts.
+    var shown = false;
+    w.addEventListener('pointermove', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      cx(e.clientX); cy(e.clientY);
+      if (!shown) { shown = true; c.classList.remove('is-hidden'); }
+    }, { passive: true });
+    d.documentElement.addEventListener('pointerleave', function () { shown = false; c.classList.add('is-hidden'); });
     d.addEventListener('pointerover', function (e) {
       var t = e.target;
       var named = t.closest && t.closest('[data-cursor]');
       var link = t.closest && t.closest('a, button, summary');
-      if (named) { label.textContent = named.getAttribute('data-cursor'); c.className = 'cursor is-label'; }
-      else if (link) c.className = 'cursor is-link';
-      else c.className = 'cursor';
+      var state = named ? 'is-label' : link ? 'is-link' : '';
+      if (named) label.textContent = named.getAttribute('data-cursor');
+      c.className = 'cursor' + (state ? ' ' + state : '') + (shown ? '' : ' is-hidden');
     });
   }
 

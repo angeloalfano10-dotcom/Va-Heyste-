@@ -1197,7 +1197,18 @@ details[open] .plus::after { transform: rotate(0deg); }
   .profile .phero__title { grid-row: 1; }
   .profile__meta { grid-column: 1 / -1; grid-row: 2; }
   .profile__photo { grid-column: 1 / -1; grid-row: 3; width: min(100%, 420px); justify-self: start; }
+  /* One figure per row on a phone, read like the homepage's: number on the left, its label
+     beside it on the right, so three figures no longer fill a whole screen with space. */
   .figures { grid-template-columns: 1fr; }
+  .figures .stat {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 13ch);
+    align-items: end;
+    column-gap: 16px;
+    padding: 22px 0 26px;
+  }
+  .figures .stat__label { padding-bottom: 0.3em; }
   .timeline li { grid-template-columns: 1fr; gap: 4px; }
   .next { grid-template-columns: 1fr auto; }
   .next__photo { width: 72px; }

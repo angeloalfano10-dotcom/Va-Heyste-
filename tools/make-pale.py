@@ -31,4 +31,6 @@ def pale(src, dst, width, lift=0.42, gamma=1.3, grain=4.5, mirror=True, seed=3):
 
 
 pale("peak-1920.webp", "peak-pale-1920.webp", 1920)
+# Phones at 3x (most iPhones want about 1200 px) take this one: half the bytes of the 1920.
+pale("peak-1920.webp", "peak-pale-1500.webp", 1500, grain=4.0)
 pale("peak-1920.webp", "peak-pale-1100.webp", 1100, grain=3.5)

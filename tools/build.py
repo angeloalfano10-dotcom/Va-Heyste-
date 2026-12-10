@@ -1,4 +1,5 @@
 import datetime
+import hashlib
 import json
 import os
 
@@ -124,6 +125,14 @@ def pcircle(p, who, alt="", sizes="(max-width: 860px) 86vw, 34vw", eager=False, 
     return f'<span class="{cls}">{one("colour", "img", alt)}</span>'
 
 
+def ver(rel):
+    """A short fingerprint of a file's content, added to its address (main.css?v=...). Browsers
+    can then keep the stylesheet and script for a year (see vercel.json) and still fetch the new
+    one the moment it changes, because the address changes with it."""
+    with open(os.path.join(ROOT, rel), "rb") as f:
+        return hashlib.sha1(f.read()).hexdigest()[:10]
+
+
 def write(rel, html):
     path = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -162,7 +171,7 @@ def head(p, title, desc, page, path="/", ld=None, robots="index, follow, max-ima
   <link rel="apple-touch-icon" href="{p}assets/images/apple-touch-icon.png">
   <link rel="manifest" href="{p}site.webmanifest">{'' if not ld else chr(10) + '  <script type="application/ld+json">' + ld + '</script>'}
   <link rel="preload" href="{p}assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{p}assets/css/main.css">
+  <link rel="stylesheet" href="{p}assets/css/main.css?v={ver('assets/css/main.css')}">
   <script>
     (function (d, w) {{
       var h = d.documentElement, s = null;
@@ -180,7 +189,7 @@ def head(p, title, desc, page, path="/", ld=None, robots="index, follow, max-ima
   <script src="{p}assets/js/vendor/ScrollTrigger.min.js" defer></script>
   <script src="{p}assets/js/vendor/SplitText.min.js" defer></script>
   <script src="{p}assets/js/vendor/lenis.min.js" defer></script>
-  <script src="{p}assets/js/main.js" defer></script>
+  <script src="{p}assets/js/main.js?v={ver('assets/js/main.js')}" defer></script>
 </head>
 <body id="top" data-page="{page}">
   <a class="skip" href="#main">Skip to content</a>
@@ -332,7 +341,7 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
       <div class="opening__stage" aria-hidden="true">
         <div class="opening__view">
         <figure class="about__media" data-about-media>
-          <img src="assets/images/photos/peak-pale-1920.webp" srcset="assets/images/photos/peak-pale-1100.webp 1100w, assets/images/photos/peak-pale-1920.webp 1920w" sizes="100vw" width="1920" height="1511" alt="" fetchpriority="high" decoding="async">
+          <img src="assets/images/photos/peak-pale-1920.webp" srcset="assets/images/photos/peak-pale-1100.webp 1100w, assets/images/photos/peak-pale-1500.webp 1500w, assets/images/photos/peak-pale-1920.webp 1920w" sizes="100vw" width="1920" height="1511" alt="" fetchpriority="high" decoding="async">
         </figure>
         </div>
       </div>

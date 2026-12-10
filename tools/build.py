@@ -281,6 +281,32 @@ ways = [
 GLYPH = {"equity": 3, "debt": 4, "together": 2}
 
 
+ATLAS = json.load(open(os.path.join(ROOT, "assets", "data", "atlantic.json")))
+
+
+def atlas(p="./"):
+    """North America and Europe as a dot map, each founder under their continent."""
+    na, eu = ATLAS["hubs"]["na"], ATLAS["hubs"]["eu"]
+    ratio = f'{ATLAS["cols"]} / {ATLAS["rows"]}'
+
+    def hub(cls, xy):
+        return f'<span class="atlas__hub atlas__hub--{cls}" style="left:{xy[0] * 100:.2f}%;top:{xy[1] * 100:.2f}%"></span>'
+
+    return f"""
+      <figure class="atlas" data-atlas="{p}assets/data/atlantic.json" aria-label="MVolution Partners invests in North America and Europe">
+        <div class="atlas__map" style="aspect-ratio:{ratio}" aria-hidden="true">
+          <canvas></canvas>
+          {hub("na", na)}{hub("eu", eu)}
+          <span class="atlas__flight"></span>
+        </div>
+        <figcaption class="atlas__labels">
+          <p class="atlas__label atlas__label--na" style="--x:{na[0] * 100:.2f}%" data-fade><span>North America</span>Mike Weinmann<br><a class="ulink" href="mailto:mike@mvolutionpartners.com">mike@mvolutionpartners.com</a></p>
+          <p class="atlas__label atlas__label--eu" style="--x:{eu[0] * 100:.2f}%" data-fade><span>Europe</span>Vincent Van Heyste<br><a class="ulink" href="mailto:vincent@mvolutionpartners.com">vincent@mvolutionpartners.com</a></p>
+        </figcaption>
+        <p class="atlas__live" aria-hidden="true"></p>
+      </figure>"""
+
+
 def way(i, w, p="./"):
     parts = "<i></i>" * GLYPH[w["glyph"]]
     ph = f'{p}assets/images/photos/{w["photo"]}'
@@ -388,10 +414,7 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
       <h2 class="statement" id="close-title" data-split>We look forward to hearing from you.</h2>
       <span data-fade>{btn("contact/", "Contact a founding partner")}</span>
       <div class="strip" aria-hidden="true" data-strip><div class="strip__track"><figure class="strip__item"><img class="" src="assets/images/photos/peak-700.webp" srcset="assets/images/photos/peak-700.webp 700w, assets/images/photos/peak-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure><figure class="strip__item"><img class="" src="assets/images/photos/lake-700.webp" srcset="assets/images/photos/lake-700.webp 700w, assets/images/photos/lake-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure><figure class="strip__item"><img class="" src="assets/images/photos/leaves-700.webp" srcset="assets/images/photos/leaves-700.webp 700w, assets/images/photos/leaves-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure><figure class="strip__item"><img class="" src="assets/images/photos/face-700.webp" srcset="assets/images/photos/face-700.webp 700w, assets/images/photos/face-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure></div></div>
-      <div class="close__contacts">
-        <p data-lines><span>North America</span>Mike Weinmann<br><a class="ulink" href="mailto:mike@mvolutionpartners.com">mike@mvolutionpartners.com</a></p>
-        <p data-lines><span>Europe</span>Vincent Van Heyste<br><a class="ulink" href="mailto:vincent@mvolutionpartners.com">vincent@mvolutionpartners.com</a></p>
-      </div>
+{atlas()}
     </section>
   </main>
 """ + footer(p)
@@ -569,7 +592,7 @@ legal = head(p, LG_TITLE, LG_DESC, "legal", "/legal/",
         </section>
         <section class="chapter" id="credits" aria-labelledby="credits-title">
           <h2 id="credits-title" data-split>Image credits</h2>
-          <p data-lines>Landscape photographs by Ansel Adams, from the U.S. National Archives and Records Administration, in the public domain. Cloud textures are original to this website.</p>
+          <p data-lines>Landscape photographs by Ansel Adams, from the U.S. National Archives and Records Administration, in the public domain. Map outlines from Natural Earth, in the public domain. Cloud textures are original to this website.</p>
         </section>
       </div>
     </div>

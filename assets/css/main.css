@@ -513,8 +513,8 @@ h1, h2, h3 { font-weight: 400; }
 .about__sky .cloudwrap { top: 6%; height: 52%; }
 .cloud--sky { background-image: url("../images/clouds/sky.webp"); animation-duration: 160s; }
 .about__media .cloudwrap { z-index: 1; }
-.cloudwrap--far { bottom: 20%; height: 50%; }
-.cloudwrap--near { bottom: -8%; height: 62%; }
+.cloudwrap--far { bottom: 20%; height: 50%; opacity: 0.55; }
+.cloudwrap--near { bottom: -8%; height: 62%; opacity: 0.6; }
 .cloud--far { background-image: url("../images/clouds/bank-far.webp"); animation-duration: 150s; }
 .cloud--near { background-image: url("../images/clouds/bank-near.webp"); animation-duration: 90s; animation-direction: reverse; }
 @keyframes drift { to { transform: translate3d(-50%, 0, 0); } }
@@ -758,6 +758,7 @@ html:not(.js-motion) .cloud, .no-motion .cloud { animation: none; }
   overflow: hidden;
 }
 .close .statement { max-width: 18ch; padding: 0 var(--gutter); }
+.close { grid-template-columns: minmax(0, 1fr); }
 .close--short { background: var(--white); border-top: 1px solid var(--rule); }
 
 .strip {
@@ -769,16 +770,63 @@ html:not(.js-motion) .cloud, .no-motion .cloud { animation: none; }
 .strip__item { width: clamp(120px, 11vw, 170px); aspect-ratio: 1; overflow: hidden; }
 .strip__item img { width: 100%; height: 100%; object-fit: cover; }
 
-.close__contacts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 24px clamp(40px, 8vw, 120px);
-  padding: 0 var(--gutter);
-  font-size: 15px;
-  line-height: 1.7;
+/* The Atlantic: North America and Europe in dots, with day and night as they are now.
+   Each founder sits under their continent, where a fine line drops from its marker. */
+.atlas {
+  width: min(100% - 2 * var(--gutter), 1180px);
+  margin: clamp(20px, 4vh, 48px) auto 0;
+  text-align: left;
 }
-.close__contacts span { display: block; color: var(--slate); font-size: 13px; }
+.atlas__map { position: relative; width: 100%; }
+.atlas__map canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.atlas__hub {
+  position: absolute;
+  z-index: 1;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+.atlas__hub::before,
+.atlas__hub::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--cyan);
+  animation: hub 3.6s var(--ease) infinite;
+}
+.atlas__hub::after { animation-delay: 1.8s; }
+@keyframes hub { from { transform: scale(1); opacity: 0.9; } to { transform: scale(5.5); opacity: 0; } }
+.atlas__flight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0;
+  will-change: transform;
+}
+.atlas__labels { position: relative; min-height: 92px; margin-top: 14px; font-size: 15px; line-height: 1.65; }
+.atlas__label { position: absolute; top: 0; }
+.atlas__label span { display: block; color: var(--slate); font-size: 13px; }
+.atlas__label--na { left: var(--x); }
+.atlas__label--eu { right: calc(100% - var(--x)); text-align: right; }
+.atlas__live {
+  margin-top: clamp(28px, 5vh, 48px);
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-variant-numeric: tabular-nums;
+}
+.atlas__live:empty { display: none; }
 
 /* --------------------------------------------------------------------------
    Footer
@@ -1208,6 +1256,9 @@ details[open] .plus::after { transform: rotate(0deg); }
   .way__fig, .way:nth-child(even) .way__fig { grid-column: 1; grid-row: 1; width: min(100%, 460px); }
   .way__text, .way:nth-child(even) .way__text { grid-column: 1; grid-row: 2; gap: 12px; }
   .way__text p:not(.way__num) { font-size: 16.5px; }
+  .atlas__labels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-height: 0; font-size: 14px; }
+  .atlas__label { position: static; }
+  .atlas__label span { font-size: 12px; }
 
   .founders__grid { grid-template-columns: 1fr; row-gap: 64px; }
   .person:first-child, .person:last-child { grid-column: 1; margin-top: 0; }

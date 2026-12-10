@@ -550,7 +550,8 @@
 
     // The mountain and its mist rise into the page behind the headline.
     if (stage.length) {
-      tl.fromTo(stage, { yPercent: 7 }, { yPercent: 0, duration: 2.6, ease: EASE, stagger: 0.15 }, Math.max(0, late - 0.25));
+      // y is zeroed too: the stylesheet's starting offset would otherwise be read in as pixels and kept.
+      tl.fromTo(stage, { y: 0, yPercent: 7 }, { y: 0, yPercent: 0, duration: 2.6, ease: EASE, stagger: 0.15 }, Math.max(0, late - 0.25));
     }
     if (profile) {
       gsap.set(profile, { opacity: 1, clipPath: 'circle(0% at 50% 50%)' });
@@ -670,9 +671,11 @@
     '  float near=fbm(p*1.9+q*1.7+vec2(t,0.));',
     '  float low=smoothstep(.98,.08,v.y);',
     '  float band=exp(-pow((v.y-.58)/.2,2.));',
-    '  float body=smoothstep(.36,.82,near+low*.46-.2)*(.5+.5*low);',
-    '  float haze=smoothstep(.42,.78,far)*band*.62;',
+    '  float body=smoothstep(.5,.95,near+low*.3-.2)*(.3+.45*low);',
+    '  float haze=smoothstep(.52,.86,far)*band*.28;',
     '  float dens=clamp(body+haze*(1.-body),0.,1.)*(1.-uLift*.5)*uDens;',
+    // the mist fades out towards every edge of its own, whatever the browser does with masks
+    '  dens*=smoothstep(1.,.6,v.y)*smoothstep(0.,.22,v.y)*smoothstep(0.,.14,v.x)*smoothstep(1.,.86,v.x);',
     // where the pointer has passed, the mist opens, with soft and ragged edges
     '  float open=0.;',
     '  for(int k=0;k<20;k++){vec3 c=uPts[k];vec2 d=(v-c.xy)*vec2(uAspect,1.);open+=c.z*exp(-dot(d,d)/(uRad*uRad));}',
@@ -801,7 +804,7 @@
       gl.uniform1f(U.uWind, wind);
       gl.uniform1f(U.uLift, lift);
       gl.uniform1f(U.uRad, mouse ? 0.13 : 0.17);
-      gl.uniform1f(U.uDens, aspect < 1.2 ? 0.82 : 1);
+      gl.uniform1f(U.uDens, aspect < 1.2 ? 0.5 : 0.6);
       gl.uniform3fv(U.uPts, pts);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
@@ -908,6 +911,176 @@
     $$('.stat').forEach(function (card) {
       card.addEventListener('pointerenter', function () { var n = $('.stat__num', card); if (n && n._rolled) reroll(n); });
     });
+  }
+
+  /* ------------------------------------------------------------------------
+     The Atlantic. North America and Europe as dots, with day and night as they are
+     right now, and an arc between the two regions that a small dot keeps crossing.
+     ------------------------------------------------------------------------ */
+
+  function sunNow() {
+    var n = new Date();
+    var day = (n.getTime() - Date.UTC(n.getUTCFullYear(), 0, 0)) / 864e5;
+    var hours = n.getUTCHours() + n.getUTCMinutes() / 60;
+    return {
+      decl: 23.44 * Math.sin((2 * Math.PI / 365) * (day - 81)) * Math.PI / 180,
+      lon: -15 * (hours - 12)
+    };
+  }
+  function daylight(lat, lon, s) {
+    var la = lat * Math.PI / 180, h = (lon - s.lon) * Math.PI / 180;
+    var el = Math.sin(la) * Math.sin(s.decl) + Math.cos(la) * Math.cos(s.decl) * Math.cos(h);
+    var t = clamp((el + 0.1) / 0.2, 0, 1);          // twilight: about six degrees either side
+    return t * t * (3 - 2 * t);
+  }
+
+  function initAtlas() {
+    var fig = $('[data-atlas]');
+    if (!fig) return;
+    var box = $('.atlas__map', fig), canvas = $('canvas', box), ctx = canvas.getContext && canvas.getContext('2d');
+    var flight = $('.atlas__flight', fig), live = $('.atlas__live', fig);
+    if (!ctx) return;
+    var data = null, cells = [], hubs = null, W = 0, H = 0, dpr = Math.min(w.devicePixelRatio || 1, 2);
+    var rev = { p: motion ? 0 : 1 }, flying = null, visible = false, wanted = false;
+
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function size() {
+      W = box.clientWidth; H = box.clientHeight;
+      if (!W || !H) return;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    var shade = null;
+    function light() {
+      var s = sunNow();
+      for (var i = 0; i < cells.length; i++) cells[i].day = daylight(cells[i].lat, cells[i].lon, s);
+      // The night, as a tiny image: one pixel per dot, faded at the map's edges.
+      var C = data.cols, R = data.rows;
+      shade = shade || d.createElement('canvas');
+      shade.width = C; shade.height = R;
+      var sx = shade.getContext('2d'), im = sx.createImageData(C, R);
+      for (var j = 0; j < cells.length; j++) {
+        var c = cells[j], ex = Math.min(c.x, 1 - c.x) / 0.1, ey = Math.min(c.y, 1 - c.y) / 0.16;
+        var edge = clamp(Math.min(ex, ey), 0, 1);
+        edge = edge * edge * (3 - 2 * edge);
+        im.data[j * 4] = 17; im.data[j * 4 + 1] = 40; im.data[j * 4 + 2] = 76;
+        im.data[j * 4 + 3] = Math.round((1 - c.day) * edge * 0.075 * 255);
+      }
+      sx.putImageData(im, 0, 0);
+      var n = new Date();
+      if (live) live.textContent = 'Day and night, live · ' + pad(n.getUTCHours()) + ':' + pad(n.getUTCMinutes()) + ' UTC';
+    }
+    function prepare(j) {
+      data = j;
+      var v = j.view, C = j.cols, R = j.rows, na = j.hubs.na, eu = j.hubs.eu, ar = C / R;
+      hubs = j.hubs;
+      for (var i = 0; i < j.cells.length; i++) {
+        var c = i % C, r = (i / C) | 0, x = (c + 0.5) / C, y = (r + 0.5) / R;
+        cells.push({
+          x: x, y: y, k: j.cells.charAt(i),
+          lon: v.lon0 + (c + 0.5) * v.step / v.k, lat: v.lat1 - (r + 0.5) * v.step,
+          d: Math.min(Math.hypot((x - na[0]) * ar, y - na[1]), Math.hypot((x - eu[0]) * ar, y - eu[1])),
+          day: 1
+        });
+      }
+      light();
+      size();
+      draw(rev.p);
+      if (wanted) play();
+    }
+    function curve(t) {
+      var a = hubs.na, b = hubs.eu;
+      var cx = (a[0] + b[0]) / 2, cy = Math.min(a[1], b[1]) - 0.34;
+      var u = 1 - t;
+      return [(u * u * a[0] + 2 * u * t * cx + t * t * b[0]) * W, (u * u * a[1] + 2 * u * t * cy + t * t * b[1]) * H];
+    }
+    function draw(p) {
+      if (!data || !W) return;
+      ctx.clearRect(0, 0, W, H);
+      var step = W / data.cols, TAU = Math.PI * 2;
+      // The night side: one soft shade, a pixel per dot scaled up smoothly, fading out
+      // towards the edges of the map so it never draws a box.
+      if (shade) {
+        ctx.globalAlpha = clamp(p * 1.4 - 0.2, 0, 1);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(shade, 0, 0, W, H);
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = '#11284c';
+      // The land: the two regions in ink, the rest in a pale grey; dimmer where it is night.
+      for (var k = 0; k < cells.length; k++) {
+        var e = cells[k];
+        if (e.k === '.') continue;
+        var g = clamp((p * 1.6 - e.d) / 0.35, 0, 1);
+        if (!g) continue;
+        g = 1 - Math.pow(1 - g, 3);
+        var ours = e.k !== 'l';
+        ctx.globalAlpha = ours ? 0.34 + 0.46 * e.day : 0.08 + 0.06 * e.day;
+        ctx.beginPath(); ctx.arc(e.x * W, e.y * H, step * (ours ? 0.3 : 0.26) * g, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      // A fine line drops from each region to its founder's name.
+      var drop = clamp((p - 0.45) / 0.4, 0, 1);
+      if (drop) {
+        ctx.strokeStyle = 'rgba(17,40,76,0.35)';
+        ctx.lineWidth = 1;
+        ['na', 'eu'].forEach(function (key) {
+          var hx = Math.round(hubs[key][0] * W) + 0.5, hy = hubs[key][1] * H;
+          ctx.beginPath(); ctx.moveTo(hx, hy + 8); ctx.lineTo(hx, hy + 8 + (H - hy - 8) * drop); ctx.stroke();
+        });
+      }
+      // The arc across the Atlantic.
+      var arc = clamp((p - 0.5) / 0.5, 0, 1);
+      if (arc) {
+        ctx.strokeStyle = '#36c5f2';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        var n = Math.max(2, Math.round(80 * arc));
+        for (var s = 0; s <= n; s++) {
+          var pt = curve(arc * s / n);
+          if (s) ctx.lineTo(pt[0], pt[1]); else ctx.moveTo(pt[0], pt[1]);
+        }
+        ctx.stroke();
+      }
+    }
+    function fly() {
+      if (!motion || flying || !flight) return;
+      var f = { t: 0 };
+      gsap.set(flight, { opacity: 1 });
+      flying = gsap.to(f, {
+        t: 1, duration: 4.8, ease: 'sine.inOut', repeat: -1, yoyo: true, repeatDelay: 0.9,
+        onUpdate: function () { var pt = curve(f.t); flight.style.transform = 'translate3d(' + pt[0].toFixed(1) + 'px,' + pt[1].toFixed(1) + 'px,0)'; }
+      });
+      if (!visible) flying.pause();
+    }
+    function play() {
+      if (!data) { wanted = true; return; }
+      if (!motion) { draw(1); return; }
+      gsap.to(rev, { p: 1, duration: 2.6, ease: 'power2.out', onUpdate: function () { draw(rev.p); }, onComplete: fly });
+    }
+
+    // Load the map shortly before it is needed; draw it when it arrives.
+    var src = fig.getAttribute('data-atlas');
+    var loaded = false;
+    var load = function () {
+      if (loaded) return;
+      loaded = true;
+      fetch(src).then(function (r) { return r.json(); }).then(prepare).catch(function () {});
+    };
+    if (w.IntersectionObserver) {
+      new IntersectionObserver(function (en) {
+        visible = en[0].isIntersecting;
+        if (en[0].intersectionRatio > 0 || visible) load();
+        if (flying) { if (visible) flying.resume(); else flying.pause(); }
+      }, { rootMargin: '600px 0px' }).observe(fig);
+    } else load();
+
+    if (motion) {
+      ScrollTrigger.create({ trigger: box, start: 'top 82%', once: true, onEnter: play });
+    } else wanted = true;
+
+    if (w.ResizeObserver) new ResizeObserver(function () { size(); draw(rev.p); }).observe(box);
+    setInterval(function () { if (data) { light(); draw(rev.p); } }, 60000);
   }
 
   /* ------------------------------------------------------------------------
@@ -1090,6 +1263,7 @@
     safe('copy', initCopy);
     safe('spy', initSpy);
     if (!motion) {
+      safe('atlas', initAtlas);
       safe('header', initHeader);
       safe('links', initLinks);
       return;
@@ -1110,6 +1284,7 @@
     safe('bands', initBands);
     safe('rules', initRules);
     safe('mark', initMark);
+    safe('atlas', initAtlas);
     safe('details', initDetails);
     safe('pointer', initPointer);
     var wait = 0.35;

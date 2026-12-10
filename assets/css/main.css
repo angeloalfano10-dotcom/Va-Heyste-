@@ -196,12 +196,6 @@ h1, h2, h3 { font-weight: 400; }
 .cursor.is-label .cursor__disc { transform: scale(1); background: var(--ink); color: var(--white); }
 .cursor.is-label .cursor__disc span { opacity: 1; }
 .cursor.is-hidden .cursor__disc { transform: scale(0); }
-/* Over the mist the cursor becomes an open lens: you can clear the view with it. */
-.cursor.is-lens .cursor__disc {
-  transform: scale(0.7);
-  background: transparent;
-  box-shadow: inset 0 0 0 1px rgba(17, 40, 76, 0.42);
-}
 .cursor__disc { transition: transform 0.5s var(--ease), background-color 0.4s var(--ease), box-shadow 0.4s var(--ease); }
 
 /* Underlined text link: the rule slides out and back on hover. */
@@ -428,7 +422,7 @@ h1, h2, h3 { font-weight: 400; }
    About: statement and Fig. 1
    -------------------------------------------------------------------------- */
 
-/* The opening is one scene. The mountain (with its mist) holds still while the page
+/* The opening is one scene. The mountain holds still while the page
    scrolls over it: first the headline, which lifts away, then the statement, which fills
    in word by word as it passes. Plain scrolling over a background that stays put. */
 .opening { position: relative; }
@@ -446,6 +440,9 @@ h1, h2, h3 { font-weight: 400; }
   overflow: hidden;
 }
 .opening .hero, .opening .about { position: relative; z-index: 1; }
+/* Over the photograph the small labels take the ink colour, so they stay legible. */
+.opening .kicker, .opening .hero__scroll { color: var(--ink); }
+.opening .cue { background: rgba(17, 40, 76, 0.22); }
 .about {
   min-height: 125svh;
   padding: 45svh var(--gutter) 0;
@@ -457,21 +454,14 @@ h1, h2, h3 { font-weight: 400; }
 }
 .about .statement { max-width: 22ch; }
 
-/* The mountain in cloud, rising out of the page under the statement. */
+/* The mountain, a pale print filling the scene under the headline and the statement. */
 .about__media {
+  /* Full bleed, edge to edge. A little taller than the view (8% above it), so the gentle
+     rise on arrival never shows a strip of page above the photograph. */
   position: absolute;
-  inset: 16% 0 0 0;
+  inset: -8% 0 0 0;
   z-index: 1;
   overflow: hidden;
-  /* Faded on all four sides, so the mountain and its clouds dissolve into the page. */
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 34%, #000 80%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 34%, #000 80%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
-  mask-composite: intersect;
 }
 .about__media img {
   width: 100%;
@@ -480,55 +470,6 @@ h1, h2, h3 { font-weight: 400; }
   object-position: 50% 60%;
 }
 
-/* Clouds pass through the mountain and drift behind the statement. Each bank is a
-   strip two tiles wide that slides one tile and repeats; GSAP moves the wrapper
-   (scroll parallax) so the two motions never fight over one transform. */
-.about__sky {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 70%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 70%, transparent 100%);
-}
-/* Each bank is wider than the screen on both sides, so sliding it never shows an end. */
-.cloudwrap {
-  --tile: max(100vw, 130svh);
-  position: absolute;
-  left: -30vw;
-  width: calc(var(--tile) + 60vw);
-  pointer-events: none;
-  will-change: transform;
-}
-.cloud {
-  display: block;
-  width: 200%;
-  height: 100%;
-  background-repeat: repeat-x;
-  background-size: 50% 100%;
-  animation: drift 120s linear infinite;
-  will-change: transform;
-}
-.about__sky .cloudwrap { top: 6%; height: 52%; }
-.cloud--sky { background-image: url("../images/clouds/sky.webp"); animation-duration: 160s; }
-.about__media .cloudwrap { z-index: 1; }
-.cloudwrap--far { bottom: 20%; height: 50%; opacity: 0.55; }
-.cloudwrap--near { bottom: -8%; height: 62%; opacity: 0.6; }
-.cloud--far { background-image: url("../images/clouds/bank-far.webp"); animation-duration: 150s; }
-.cloud--near { background-image: url("../images/clouds/bank-near.webp"); animation-duration: 90s; animation-direction: reverse; }
-@keyframes drift { to { transform: translate3d(-50%, 0, 0); } }
-/* With WebGL the mist is drawn live (see initMist), and the drawn banks step aside. */
-.mist {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.has-mist .about__media .cloudwrap { display: none; }
-html:not(.js-motion) .cloud, .no-motion .cloud { animation: none; }
 
 
 /* --------------------------------------------------------------------------
@@ -1206,10 +1147,8 @@ details[open] .plus::after { transform: rotate(0deg); }
 .js-motion [data-about-kicker] { opacity: 0; }
 .js-motion [data-reveal-hero] { opacity: 0; }
 /* The mountain is painted from the start, a little low; the opening raises it into place. */
-.js-motion .opening__stage .about__media,
-.js-motion .opening__stage .about__sky { transform: translateY(7%); }
-.motion-fallback .opening__stage .about__media,
-.motion-fallback .opening__stage .about__sky { transform: none !important; }
+.js-motion .opening__stage .about__media { transform: translateY(7%); }
+.motion-fallback .opening__stage .about__media { transform: none !important; }
 .js-motion .hero__title .line > span,
 .js-motion .phero__title .line > span { opacity: 0; }
 
@@ -1242,7 +1181,7 @@ details[open] .plus::after { transform: rotate(0deg); }
   .hero__scroll { display: none; }
 
   .about { padding-top: 40svh; }
-  .about__media { inset: 26% 0 0 0; }
+
   .about__media img { object-position: 82% 58%; }
 
   .facts { display: block; }

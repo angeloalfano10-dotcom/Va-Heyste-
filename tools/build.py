@@ -153,7 +153,7 @@ def head(p, title, desc, page, path="/", ld=None, robots="index, follow, max-ima
   <meta property="og:image" content="{BASE}/assets/images/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MVolution Partners: growth capital for companies built on intellectual property">
+  <meta property="og:image:alt" content="MVolution Partners: partner in growth capital">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{title}">
   <meta name="twitter:description" content="{desc}">
@@ -198,7 +198,7 @@ def chrome(p, page):
     </a>
     <nav class="hdr__nav" aria-label="Main">
       <a href="{p}#about">About</a>
-      <a href="{p}investment-approach/"{cur('approach')}>Investment approach</a>
+      <a href="{p}#approach">How we invest</a>
       <a href="{p}#founders">Founders</a>
       <a href="{p}contact/"{cur('contact')}>Contact</a>
     </nav>
@@ -214,7 +214,7 @@ def chrome(p, page):
   <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" inert>
     <nav class="menu__links" aria-label="Site">
       <a href="{p}"><span>Home</span></a>
-      <a href="{p}investment-approach/"><span>Investment approach</span></a>
+      <a href="{p}#approach"><span>How we invest</span></a>
       <a href="{p}#founders"><span>Founders</span></a>
       <a href="{p}contact/"><span>Contact</span></a>
     </nav>
@@ -232,7 +232,7 @@ def footer(p):
     <p class="ftr__mark" aria-hidden="true" data-mark><span>MVolution</span><span class="dot"></span></p>
     <div class="ftr__inner">
       <nav class="ftr__links" aria-label="Footer">
-        <a href="{p}investment-approach/">Investment approach</a>
+        <a href="{p}#approach">How we invest</a>
         <a href="{p}#founders">Founders</a>
         <a href="{p}contact/">Contact</a>
         <a href="https://www.linkedin.com/in/michael-weinmann-4682106/" rel="noopener">Mike Weinmann on LinkedIn</a>
@@ -266,15 +266,15 @@ def btn(href, text):
 ways = [
     {
         "id": "equity", "name": "Equity", "photo": "fern", "glyph": "equity",
-        "text": "Capital in exchange for an ownership stake. We look at what the new capital will fund and how the investment affects existing owners.",
+        "text": "Growth capital invested as equity, in companies with significant intellectual property assets.",
     },
     {
         "id": "debt", "name": "Debt", "photo": "strata", "glyph": "debt",
-        "text": "Capital with a repayment obligation, shaped around your cash flow, your existing borrowing and the timing of your plan.",
+        "text": "Growth capital invested as debt, in companies with significant intellectual property assets.",
     },
     {
-        "id": "working-together", "name": "Working with management", "photo": "river", "glyph": "together",
-        "text": "Beyond the capital, we work with management on operating performance, commercial strategy and sustainability. The priorities depend on the business.",
+        "id": "working-together", "name": "Shared success", "photo": "river", "glyph": "together",
+        "text": "Operational, strategic and sustainability value add, to achieve shared success with our portfolio companies.",
     },
 ]
 GLYPH = {"equity": 3, "debt": 4, "together": 2}
@@ -298,17 +298,17 @@ def way(i, w, p="./"):
 
 
 p = "./"
-HOME_TITLE = "MVolution Partners | Growth capital for companies built on IP"
+HOME_TITLE = "MVolution Partners | Growth capital for the innovation economy"
 HOME_DESC = "MVolution Partners provides up to $100 million in equity and debt financing to companies with significant intellectual property in North America and Europe."
 home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
             page_ld("/", HOME_TITLE, HOME_DESC, extra=[person_ld("mike"), person_ld("vincent")])) + chrome(p, "home") + f"""
   <main id="main" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title" data-hero>
-      <h1 class="hero__title" id="hero-title" aria-label="Growth built on IP.">{lines(["Growth", "built on", "IP<span class='dot' aria-hidden='true'></span>"])}</h1>
+      <h1 class="hero__title" id="hero-title" aria-label="Partner in growth capital.">{lines(["Partner", "in growth", "capital<span class='dot' aria-hidden='true'></span>"])}</h1>
       <figure class="hero__photo" aria-hidden="true" data-hero-photo><img src="assets/images/photos/summit-tall-700.webp" srcset="assets/images/photos/summit-tall-700.webp 700w, assets/images/photos/summit-tall-1200.webp 1200w" sizes="(max-width: 860px) 60vw, 26vw" width="1200" height="1500" alt="" fetchpriority="high"></figure>
       <div class="hero__aside" data-reveal-hero>
         <p>Equity and debt financing of up to $100&nbsp;million for companies with significant intellectual property in North America and Europe.</p>
-        {ulink(p + "investment-approach/", "Investment approach")}
+        {ulink("#approach", "How we invest")}
       </div>
       <p class="hero__scroll" data-reveal-hero><span class="cue" aria-hidden="true"></span>Scroll</p>
     </section>
@@ -317,7 +317,7 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
       <div class="about__sticky">
         <div class="about__sky" aria-hidden="true"><span class="cloudwrap" data-cloud="sky"><span class="cloud cloud--sky"></span></span></div>
         <p class="kicker" data-about-kicker>About MVolution</p>
-        <h2 class="statement" id="about-title" data-words>A growth capital firm for companies where intellectual property is central to what they sell and how they compete.</h2>
+        <h2 class="statement" id="about-title" data-words>Growth capital solutions for companies with significant intellectual property assets.</h2>
         <figure class="about__media" aria-hidden="true" data-about-media>
           <img class="" src="assets/images/photos/mist-pale-1920.webp" srcset="assets/images/photos/mist-pale-1100.webp 1100w, assets/images/photos/mist-pale-1920.webp 1920w" sizes="100vw" alt="" loading="lazy" decoding="async">
           <span class="cloudwrap cloudwrap--far" data-cloud="far"><span class="cloud cloud--far"></span></span>
@@ -328,25 +328,24 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
 
     <section class="facts" aria-label="The firm in figures">
       <div class="facts__copy">
-        <p data-split>Founded by former Morgan Stanley colleagues Mike Weinmann and Vincent Van Heyste, MVolution invests alongside management teams on both sides of the Atlantic and works remotely by design.</p>
+        <p data-split>Founded by Mike Weinmann and Vincent Van Heyste, who worked together on multiple projects at Morgan Stanley. MVolution Partners invests in North America and Europe and operates on remote-first principles.</p>
         <span data-fade>{ulink("#founders", "Meet the founders")}</span>
       </div>
       <div class="facts__cards">
         <article class="stat" data-stat><p class="stat__num" data-roll>$100m</p><p class="stat__label">Maximum investment per company</p></article>
-        <article class="stat" data-stat><p class="stat__num" data-roll>$4bn</p><p class="stat__label">Principal investments the founders have been involved in</p></article>
-        <article class="stat" data-stat><p class="stat__num" data-roll>$40bn+</p><p class="stat__label">Capital markets and M&amp;A transactions advised on</p></article>
-        <article class="stat" data-stat><p class="stat__num" data-roll>80+</p><p class="stat__label">Companies that have raised capital with the founders</p></article>
+        <article class="stat" data-stat><p class="stat__num" data-roll>$4bn</p><p class="stat__label">Principal investments the founding partners have been involved in</p></article>
+        <article class="stat" data-stat><p class="stat__num" data-roll>$40bn+</p><p class="stat__label">Capital markets and M&amp;A activity advised on</p></article>
+        <article class="stat" data-stat><p class="stat__num" data-roll>80+</p><p class="stat__label">Companies that have raised capital working with Mike as principal investor or advisor</p></article>
       </div>
     </section>
 
     <section class="approach" id="approach" aria-labelledby="approach-title">
       <div class="intro">
         <p class="kicker" data-fade>How we invest</p>
-        <h2 class="statement statement--md" id="approach-title" data-split>Equity or debt, shaped around what you want to fund, when you need it and how you&rsquo;re financed today.</h2>
+        <h2 class="statement statement--md" id="approach-title" data-split>Equity and debt investments of up to $100&nbsp;million in North America and Europe.</h2>
       </div>
       <div class="ways">{"".join(way(i, w) for i, w in enumerate(ways))}
       </div>
-      <p class="ways__more" data-fade>{ulink("investment-approach/", "Our investment approach")}</p>
     </section>
 
     <section class="founders" id="founders" aria-labelledby="founders-title">
@@ -367,19 +366,19 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
           <div class="person__photo">{pcircle("", "vincent")}</div>
           <div class="person__text">
             <h3>Vincent Van Heyste</h3>
-            <p>Founding partner, Europe. Formerly a managing director in European M&amp;A at Morgan Stanley, and head of portfolio operations across 25 companies at HgCapital.</p>
+            <p>Founding partner, Europe. Formerly a managing director in European M&amp;A at Morgan Stanley, and COO of the portfolio team at HgCapital.</p>
             <span class="ulink">Read biography</span>
           </div>
         </a>
       </div>
-      <a class="credential" href="https://www.cfainstitute.org/programs/sustainable-investing-certificate" rel="noopener" data-fade>
+      <a class="credential" href="https://www.cfainstitute.org/en/programs/esg-investing" rel="noopener" data-fade>
         <img src="assets/images/esg.webp" width="228" height="228" alt="" loading="lazy" decoding="async">
         <span>Both founding partners hold the CFA Institute Certificate in ESG Investing.</span>
       </a>
     </section>
 
     <section class="close" id="contact" aria-labelledby="close-title">
-      <h2 class="statement" id="close-title" data-split>Tell us what you want to fund next.</h2>
+      <h2 class="statement" id="close-title" data-split>We look forward to hearing from you.</h2>
       <span data-fade>{btn("contact/", "Contact a founding partner")}</span>
       <div class="strip" aria-hidden="true" data-strip><div class="strip__track"><figure class="strip__item"><img class="" src="assets/images/photos/peak-700.webp" srcset="assets/images/photos/peak-700.webp 700w, assets/images/photos/peak-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure><figure class="strip__item"><img class="" src="assets/images/photos/lake-700.webp" srcset="assets/images/photos/lake-700.webp 700w, assets/images/photos/lake-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure><figure class="strip__item"><img class="" src="assets/images/photos/leaves-700.webp" srcset="assets/images/photos/leaves-700.webp 700w, assets/images/photos/leaves-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure><figure class="strip__item"><img class="" src="assets/images/photos/face-700.webp" srcset="assets/images/photos/face-700.webp 700w, assets/images/photos/face-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure></div></div>
       <div class="close__contacts">
@@ -414,62 +413,6 @@ def page_hero(title_lines, intro, extra=""):
     </section>"""
 
 
-eq_small = '<div class="glyph glyph--equity"><i></i><i></i><i></i></div>'
-debt_small = '<div class="glyph glyph--debt"><i></i><i></i><i></i><i></i></div>'
-tog_small = '<div class="glyph glyph--together"><i></i><i></i></div>'
-
-AP_TITLE = "Investment approach: equity and debt up to $100m | MVolution Partners"
-AP_DESC = "How MVolution Partners invests: up to $100 million in equity or debt for companies with significant intellectual property, and hands-on work with management."
-approach = head(p, AP_TITLE, AP_DESC, "approach", "/investment-approach/",
-                page_ld("/investment-approach/", AP_TITLE, AP_DESC, crumbs=[("Investment approach", BASE + "/investment-approach/")])) + chrome(p, "approach") + f"""
-  <main id="main" tabindex="-1">{page_hero(["How we", "invest<span class='dot' aria-hidden='true'></span>"], "Up to $100&nbsp;million in growth capital for companies with significant intellectual property in North America and Europe. We consider both equity and debt.", ulink("../contact/", "Contact a founding partner"))}
-    {band("lake-band")}
-
-    <div class="reading">
-      <nav class="toc" aria-label="On this page" data-toc>
-        <a href="#investment-fit">Investment fit</a>
-        <a href="#financing">Equity and debt</a>
-        <a href="#working-together">Working with management</a>
-      </nav>
-      <div class="reading__body">
-        <section class="chapter" id="investment-fit" aria-labelledby="fit-title">
-          <h2 id="fit-title" data-split>Where intellectual property drives the business</h2>
-          <p data-lines>We focus on businesses with significant intellectual property assets. To understand an opportunity, we look at how the company uses those assets and how the financing would support the next stage of growth.</p>
-          <p data-lines>A useful introduction explains what the company sells, the role of its IP, and what management plans to do with new capital. It helps to describe the milestones the business is working toward and what it needs to reach them.</p>
-        </section>
-
-        <section class="chapter" id="financing" aria-labelledby="financing-title">
-          <h2 id="financing-title" data-split>Two ways to fund growth</h2>
-          <p data-lines>Both structures can fund growth, but they affect ownership and cash flow differently. We consider the use of proceeds, existing financing, and how the business expects to fund its plans over time.</p>
-          <div class="compare">
-            <figure class="compare__item" data-fade>
-              <div class="compare__fig" data-glyph>{eq_small}</div>
-              <figcaption><h3>Equity</h3><p>Capital in exchange for an ownership interest. The discussion covers what the new capital will fund and how the investment affects existing owners.</p></figcaption>
-            </figure>
-            <figure class="compare__item" data-fade>
-              <div class="compare__fig" data-glyph>{debt_small}</div>
-              <figcaption><h3>Debt</h3><p>Capital with a repayment obligation. Cash flow, existing borrowing, and the timing of the growth plan help frame the discussion.</p></figcaption>
-            </figure>
-          </div>
-        </section>
-
-        <section class="chapter" id="working-together" aria-labelledby="together-title">
-          <h2 id="together-title" data-split>More than financing</h2>
-          <div class="chapter__fig compare__fig" data-glyph>{tog_small}</div>
-          <p data-lines>We work with portfolio companies on operations, strategy, and sustainability. The priorities depend on the business. For one management team, the discussion might center on operating performance. For another, it might be pricing or sales execution.</p>
-          <p data-lines>Both founding partners hold the CFA Institute Certificate in ESG Investing. Sustainability is part of the work alongside commercial and operating priorities.</p>
-          <span data-fade>{ulink("../#founders", "Meet the founding partners")}</span>
-        </section>
-      </div>
-    </div>
-
-    <section class="close close--short" aria-labelledby="close-title">
-      <h2 class="statement" id="close-title" data-split>Tell us what you want to fund next.</h2>
-      <span data-fade>{btn("../contact/", "Contact a founding partner")}</span>
-    </section>
-  </main>
-""" + footer(p)
-write("investment-approach/index.html", approach)
 
 
 def contact_row(cid, region, name, email, img, bio):
@@ -494,21 +437,9 @@ CT_TITLE = "Contact the founding partners | MVolution Partners"
 CT_DESC = "Contact the MVolution Partners founding partner for your region: Mike Weinmann for North America, Vincent Van Heyste for Europe."
 contact = head(p, CT_TITLE, CT_DESC, "contact", "/contact/",
                page_ld("/contact/", CT_TITLE, CT_DESC, "ContactPage", crumbs=[("Contact", BASE + "/contact/")])) + chrome(p, "contact") + f"""
-  <main id="main" tabindex="-1">{page_hero(["Start a", "conversation<span class='dot' aria-hidden='true'></span>"], "Send a brief introduction to the founding partner who covers your region. MVolution is remote-first and works with companies across North America and Europe.")}
+  <main id="main" tabindex="-1">{page_hero(["Get in", "touch<span class='dot' aria-hidden='true'></span>"], "MVolution Partners is an investment firm that operates on remote-first principles. We embrace technology to create a cohesive team and execute our investment strategy. We look forward to hearing from you.")}
 
     <section class="regions" aria-label="Regional contacts">{contact_row('north-america', 'North America', 'Mike Weinmann', 'mike@mvolutionpartners.com', 'mike', 'mike-weinmann')}{contact_row('europe', 'Europe', 'Vincent Van Heyste', 'vincent@mvolutionpartners.com', 'vincent', 'vincent-van-heyste')}
-    </section>
-
-    <section class="include" id="first-email" aria-labelledby="email-title">
-      <div class="include__head">
-        <h2 id="email-title" data-split>What to include in a first email</h2>
-        <p data-lines>A short, plain-language note gives us a starting point for the financing discussion.</p>
-      </div>
-      <dl class="include__list">
-        <div data-fade><dt>The company</dt><dd>Where you operate, what you sell, and who buys it.</dd></div>
-        <div data-fade><dt>The intellectual property</dt><dd>What the business relies on and how it contributes to your product, service, or market position.</dd></div>
-        <div data-fade><dt>The financing need</dt><dd>What the capital would fund, the rough amount and timing if you know them, and what the business would aim to achieve.</dd></div>
-      </dl>
     </section>
   </main>
 """ + footer(p)
@@ -553,7 +484,7 @@ def profile(first, last, img, email, linkedin, region, figures, timeline, sectio
         <a href="#interests">Interests</a>
       </nav>
       <div class="reading__body">{secs}
-        <a class="credential" href="https://www.cfainstitute.org/programs/sustainable-investing-certificate" rel="noopener" data-fade>
+        <a class="credential" href="https://www.cfainstitute.org/en/programs/esg-investing" rel="noopener" data-fade>
           <img src="../assets/images/esg.webp" width="228" height="228" alt="" loading="lazy" decoding="async">
           <span>CFA Institute Certificate in ESG Investing</span>
         </a>
@@ -597,7 +528,7 @@ write("vincent-van-heyste/index.html", profile(
         "From 2012 to 2014, Vincent was COO of the portfolio team at HgCapital, a European software-focused mid-market private equity firm, leading a team of seven overseeing 25 portfolio companies with &pound;2.5 billion in total sales.",
         "Before founding MVolution, Vincent managed family businesses in airline catering and property development in Seychelles. He also spent three years as a non-executive director and member of the risk and credit committee of Nouvobanq, the largest bank in Seychelles."]),
      ("education", "Education", [
-        "Vincent earned an MSc in International Accounting and Finance from the London School of Economics in 1998, and graduated cum laude as Commercieel Ingenieur from KU Leuven in 1997. He holds the CFA Institute Certificate in ESG Investing."]),
+        "Vincent earned his Master in International Accounting and Finance from the London School of Economics in 1998, and graduated cum laude as Commercieel Ingenieur from Katholieke Universiteit Leuven in 1997. He holds the CFA Institute Certificate in ESG Investing."]),
      ("interests", "Interests", [
         "Vincent grew up in Belgium and moved to London in 1997, where he met his wife Georgia. They have two children. He is a keen skier and keeps fit with running, cycling, and water skiing."])],
     ("Mike Weinmann", "mike-weinmann", "mike")))
@@ -618,7 +549,7 @@ legal = head(p, LG_TITLE, LG_DESC, "legal", "/legal/",
       <div class="reading__body">
         <section class="chapter" id="information" aria-labelledby="information-title">
           <h2 id="information-title" data-split>Information only</h2>
-          <p data-lines>This website describes MVolution Partners and its founding partners. It is not an offer to sell, or a solicitation of an offer to buy, any security or financial product, and it is not investment, legal or tax advice. Any financing is subject to due diligence, agreed documentation and approval.</p>
+          <p data-lines>This website describes MVolution Partners and its founding partners. It is not an offer to sell, or a solicitation of an offer to buy, any security or financial product, and it is not investment, legal or tax advice.</p>
         </section>
         <section class="chapter" id="experience" aria-labelledby="experience-title">
           <h2 id="experience-title" data-split>Past experience</h2>
@@ -658,7 +589,6 @@ Sitemap: {BASE}/sitemap.xml
 
 PAGES = [
     ("/", "1.0", []),
-    ("/investment-approach/", "0.8", []),
     ("/mike-weinmann/", "0.7", [("mike", "Mike Weinmann, Founding Partner, North America")]),
     ("/vincent-van-heyste/", "0.7", [("vincent", "Vincent Van Heyste, Founding Partner, Europe")]),
     ("/contact/", "0.8", []),

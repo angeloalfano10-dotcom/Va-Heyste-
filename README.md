@@ -15,8 +15,7 @@ Open <http://localhost:3000/>.
 | Path | Page |
 | --- | --- |
 | `/` | Home: hero, about the firm, figures, how we invest, founders, contact |
-| `/investment-approach/` | Investment fit, equity and debt, working with management |
-| `/contact/` | Regional contacts and what to include in a first email |
+| `/contact/` | Regional contacts |
 | `/mike-weinmann/`, `/vincent-van-heyste/` | Biographies |
 | `/legal/` | Legal notice: information only, past experience, privacy, image credits (not indexed) |
 
@@ -53,7 +52,7 @@ Pages are generated from one script so the header, menu and footer stay identica
 python3 tools/build.py
 ```
 
-Edit `tools/build.py` (copy and structure), then run it to rewrite the HTML files. Copy comes from the firm's published materials and the founders' biographies. Founder portraits are natural-colour circles (`assets/images/<name>-colour-*.webp`) made from the high-resolution originals on the previous website.
+Edit `tools/build.py` (copy and structure), then run it to rewrite the HTML files. All copy and figures come only from the firm's previous website (mvolutionpartners.com): the home page and the two founders' biographies. Nothing is added that is not there. Founder portraits are natural-colour circles (`assets/images/<name>-colour-*.webp`) made from the high-resolution originals on the previous website.
 
 ## Search
 

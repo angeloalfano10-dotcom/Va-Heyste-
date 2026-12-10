@@ -395,6 +395,7 @@
     var profile = $('.profile__photo');
     var heroPhoto = $('[data-hero-photo]');
     var late = arriving ? 0.75 : 0.15;
+    var follow = null;
 
     if (store) { store.setItem('mv-seen', '1'); store.removeItem('mv-leaving'); }
 
@@ -410,8 +411,19 @@
       gsap.set(veil, { opacity: 0 });
       html.classList.remove('is-arriving');
       tl.to(wipe, { scale: Math.max(tr / r, 0.001), duration: 1.1, ease: 'expo.inOut' }, 0.05);
-      if (target) gsap.set(dots, { opacity: 0 });
-      else tl.set(wipe, { visibility: 'hidden' }, 1.15);
+      if (target) {
+        gsap.set(dots, { opacity: 0 });
+        // The circle sits on the screen, the full stop on the page. If the visitor scrolls
+        // before the words settle, keep the circle on the full stop: follow the scroll and
+        // the headline's own drift every frame until the real full stop takes over.
+        var startY = w.scrollY;
+        var dotLine = dots[0].closest('.line');
+        follow = function () {
+          var drift = dotLine ? gsap.getProperty(dotLine, 'y') : 0;
+          gsap.set(wipe, { y: ty - r + (startY - w.scrollY) + drift });
+        };
+        gsap.ticker.add(follow);
+      } else tl.set(wipe, { visibility: 'hidden' }, 1.15);
     }
 
     gsap.set(lines, { yPercent: 105, opacity: 1 });
@@ -421,7 +433,11 @@
       late);
     // The waiting circle hands over to the real full stop once the words have settled.
     if (arriving && dots.length) {
-      tl.add(function () { gsap.set(dots, { opacity: 1 }); gsap.set('.wipe', { visibility: 'hidden' }); }, late + 1.7 + 0.11 * (lines.length - 1) - 0.1);
+      tl.add(function () {
+        if (follow) gsap.ticker.remove(follow);
+        gsap.set(dots, { opacity: 1 });
+        gsap.set('.wipe', { visibility: 'hidden' });
+      }, late + 1.7 + 0.11 * (lines.length - 1) - 0.1);
     }
     if (dots.length && !arriving) tl.fromTo(dots, { scale: 0 }, { scale: 1, duration: 1.1, ease: 'elastic.out(1, 0.55)' }, 1.05);
 
@@ -480,15 +496,21 @@
           }, 0.12);
       }
     });
-    var side = w.innerWidth < 860 ? 9 : 20;
-    gsap.fromTo(media, { yPercent: 22, clipPath: 'inset(0% ' + side + '% 0% ' + side + '%)' }, {
-      yPercent: 0, clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
-      scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true }
+    // The window onto the mountain widens as it rises. Transforms only, so nothing repaints:
+    // the window is scaled across and the picture inside is scaled back, so it never stretches.
+    var widen = 1, zoom = 1.18;
+    var fit = function () { gsap.set(img, { scaleX: zoom / widen, scaleY: zoom }); };
+    gsap.fromTo(media, { yPercent: 22, scaleX: w.innerWidth < 860 ? 0.84 : 0.62 }, {
+      yPercent: 0, scaleX: 1, ease: 'none', transformOrigin: '50% 100%',
+      scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true },
+      onUpdate: function () { widen = gsap.getProperty(media, 'scaleX'); fit(); }
     });
-    gsap.fromTo(img, { scale: 1.18 }, {
-      scale: 1, ease: 'none',
-      scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom bottom', scrub: true }
+    ScrollTrigger.create({
+      trigger: section, start: 'top bottom', end: 'bottom bottom',
+      onUpdate: function (self) { zoom = 1.18 - 0.18 * self.progress; fit(); }
     });
+    widen = gsap.getProperty(media, 'scaleX');
+    fit();
 
     // Clouds drift on their own (CSS); scrolling also slides each bank sideways at its own pace.
     var travel = w.innerWidth < 860 ? 22 : 12;
@@ -542,166 +564,32 @@
   }
 
   /* ------------------------------------------------------------------------
-     How we invest: a pinned stage. The picture, the shape and the words change
-     together. On a phone the stage is a column that fits whatever height it has.
+     How we invest: each way opens once as it arrives. Only transforms follow the
+     scroll; the one clip plays once and is then cleared.
      ------------------------------------------------------------------------ */
 
-  // Each chapter places the same four shapes. u is the size of the composition.
-  function shapesFor(i, u) {
-    var R = u / 2;
-    var br = function (a, b, c, e) { return a + 'px ' + b + 'px ' + c + 'px ' + e + 'px'; };
-    var gone = { x: 0, y: 0, width: 0, height: 0, opacity: 0, borderRadius: br(0, 0, 0, 0) };
-    if (i === 0) {
-      // Equity: a whole, with one quarter drawn out as the stake.
-      var off = u * 0.11;
-      return [
-        { x: -R, y: -R, width: R + 1, height: u, opacity: 1, borderRadius: br(R, 0, 0, R) },
-        { x: off, y: -R - off, width: R, height: R, opacity: 1, borderRadius: br(0, R, 0, 0) },
-        { x: 0, y: 0, width: R, height: R, opacity: 1, borderRadius: br(0, 0, R, 0) },
-        gone
-      ];
-    }
-    if (i === 1) {
-      // Debt: a schedule that steps down as it is repaid.
-      var bw = u * 0.22, gap = u * 0.06, left = -(bw * 4 + gap * 3) / 2;
-      return [1, 0.74, 0.48, 0.22].map(function (h, k) {
-        return { x: left + k * (bw + gap), y: R - u * h, width: bw, height: u * h, opacity: 1, borderRadius: br(0, 0, 0, 0) };
+  function initWays() {
+    $$('[data-way]').forEach(function (way) {
+      var frame = $('.way__frame', way);
+      var img = $('img', frame);
+      var parts = $$('.glyph i', way);
+      gsap.set(frame, { clipPath: 'inset(50% 0% 50% 0%)' });
+      gsap.set(img, { scale: 1.25 });
+      gsap.set(parts, { scale: 0, transformOrigin: '50% 100%' });
+      ScrollTrigger.create({
+        trigger: way, start: 'top 75%', once: true,
+        onEnter: function () {
+          gsap.timeline()
+            .to(frame, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', clearProps: 'clipPath' })
+            .to(img, { scale: 1, duration: 2.1, ease: EASE }, 0)
+            .to(parts, { scale: 1, duration: 1.2, ease: 'expo.out', stagger: 0.1 }, 0.75);
+        }
       });
-    }
-    // Working with management: two circles, overlapping.
-    var c = u * 0.86, cr = c / 2;
-    return [
-      { x: -c * 0.84, y: -cr, width: c, height: c, opacity: 1, borderRadius: br(cr, cr, cr, cr) },
-      { x: -c * 0.16, y: -cr, width: c, height: c, opacity: 1, borderRadius: br(cr, cr, cr, cr) },
-      gone,
-      gone
-    ];
-  }
-
-  function initChapters() {
-    var root = $('[data-chapters]');
-    if (!root) return;
-    var band = $('.chapters__band', root);
-    var tabs = $$('[data-tab]', root);
-    var ghosts = $$('[data-ghost]', root);
-    var ghostWords = ghosts.map(function (g) { return $$('span > span', g); });
-    var panels = $$('[data-panel]', root);
-    var photoBox = $('.chapters__photos', root);
-    var frames = $$('.cp', photoBox);
-    var pics = frames.map(function (f) { return $('img', f); });
-    // Decode every photograph now, so a chapter change never waits on a picture.
-    pics.forEach(function (im) { if (im.decode) im.decode().catch(function () {}); });
-    var group = $('.chapters__shapes', root);
-    var shapes = $$('i', group);
-    var n = panels.length;
-    var current = -1;
-    var tl = null;
-    var unit = 0;
-    var measure = function () { unit = photoBox.clientWidth * 0.62; };
-    measure();
-
-    gsap.set(ghosts, { xPercent: -50, yPercent: -50, visibility: 'visible' });
-    ghostWords.forEach(function (s) { gsap.set(s, { yPercent: 110 }); });
-    panels.forEach(function (p) { gsap.set(p.children, { opacity: 0 }); });
-    gsap.set(band, { yPercent: 100, visibility: 'visible' });
-    gsap.set(shapes, { x: 0, y: 0, width: 0, height: 0, opacity: 0 });
-    gsap.set(photoBox, { clipPath: 'inset(100% 0% 0% 0%)' });
-    frames.forEach(function (f, k) { gsap.set(f, { visibility: k === 0 ? 'visible' : 'hidden', clipPath: 'inset(0% 0% 0% 0%)', zIndex: k === 0 ? 2 : 1 }); });
-
-    // A fast flick can ask for the next chapter mid-transition. Finish the last one first,
-    // so every change starts from a clean, complete state instead of a half-drawn one.
-    function settle() {
-      var t = tl;
-      tl = null;
-      if (t) { t.progress(1); t.kill(); }
-    }
-
-    function go(i) {
-      if (i === current) return;
-      settle();
-      var prev = current;
-      var dir = i > prev ? 1 : -1;
-      current = i;
-      tabs.forEach(function (t, k) { t.setAttribute('aria-current', k === i ? 'true' : 'false'); });
-      panels.forEach(function (p, k) {
-        p.classList.toggle('is-active', k === i);
-        if (k !== i && k !== prev) { gsap.killTweensOf(p.children); gsap.set(p.children, { opacity: 0 }); }
+      gsap.fromTo(img, { yPercent: -4 }, {
+        yPercent: 4, ease: 'none',
+        scrollTrigger: { trigger: way, start: 'top bottom', end: 'bottom top', scrub: true }
       });
-      ghostWords.forEach(function (s, k) {
-        if (k !== i && k !== prev) { gsap.killTweensOf(s); gsap.set(s, { yPercent: 110 }); }
-      });
-
-      var timeline = tl = gsap.timeline({ onComplete: function () { if (tl === timeline) tl = null; } });
-      var cfg = shapesFor(i, unit);
-      if (prev === -1) {
-        timeline.to(photoBox, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut' }, 0);
-        timeline.fromTo(pics[0], { scale: 1.25 }, { scale: 1, duration: 1.8, ease: EASE }, 0);
-        shapes.forEach(function (el, k) {
-          gsap.set(el, Object.assign({}, cfg[k], { scale: 0, transformOrigin: '50% 50%' }));
-          timeline.to(el, { scale: 1, duration: 1.3, ease: 'expo.out' }, 0.7 + k * 0.08);
-        });
-      } else {
-        timeline.fromTo(band, { yPercent: 100 * dir }, { yPercent: -100 * dir, duration: 1.3, ease: 'power3.inOut' }, 0);
-        timeline.to(ghostWords[prev], { yPercent: -110 * dir, duration: 0.7, ease: 'power3.in', stagger: 0.05 }, 0);
-        timeline.to(panels[prev].children, { opacity: 0, y: -12 * dir, duration: 0.4, ease: 'power2.in' }, 0);
-        // The next photograph wipes in over the last one.
-        frames.forEach(function (f, k) { if (k !== i && k !== prev) gsap.set(f, { visibility: 'hidden' }); });
-        gsap.set(frames[i], { visibility: 'visible', zIndex: 2 });
-        gsap.set(frames[prev], { zIndex: 1 });
-        timeline.fromTo(frames[i], { clipPath: dir > 0 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)' },
-          { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut' }, 0.1);
-        timeline.fromTo(pics[i], { scale: 1.22 }, { scale: 1, duration: 1.6, ease: EASE }, 0.1);
-        timeline.set(frames[prev], { visibility: 'hidden' }, 1.45);
-        shapes.forEach(function (el, k) {
-          var c = cfg[k];
-          // A shape that was hidden grows from the middle of where it will sit.
-          if (c.opacity && !gsap.getProperty(el, 'opacity')) {
-            gsap.set(el, { x: c.x + c.width / 2, y: c.y + c.height / 2, width: 0, height: 0, borderRadius: c.borderRadius });
-          }
-          timeline.to(el, Object.assign({ scale: 1, duration: 1.35, ease: 'expo.inOut' }, c), 0.08 + k * 0.05);
-        });
-      }
-      timeline.fromTo(ghostWords[i], { yPercent: 110 * dir }, { yPercent: 0, duration: 1.3, ease: EASE, stagger: 0.07 }, prev === -1 ? 0.2 : 0.5);
-      timeline.fromTo(panels[i].children, { opacity: 0, y: 20 * dir }, { opacity: 1, y: 0, duration: 1, ease: EASE, stagger: 0.08 }, prev === -1 ? 0.5 : 0.7);
-    }
-
-    ScrollTrigger.create({
-      trigger: root, start: 'top 60%', once: true,
-      onEnter: function () { if (current === -1) go(0); }
     });
-    ScrollTrigger.create({
-      trigger: root, start: 'top top', end: 'bottom bottom',
-      onUpdate: function (self) {
-        var p = self.progress * n;
-        var idx = clamp(Math.floor(p), 0, n - 1);
-        if (idx !== current) go(idx);
-        var local = clamp(p - idx, 0, 1);
-        tabs.forEach(function (t, k) { t.style.setProperty('--p', k < idx ? 1 : k === idx ? local.toFixed(3) : 0); });
-        gsap.set(group, { y: (0.5 - local) * 36 });
-        gsap.set(pics[idx], { yPercent: (0.5 - local) * 6 });
-        gsap.set(ghostWords[idx], { x: (0.5 - local) * 60 });
-      }
-    });
-
-    // The picture's size follows the room it is given. On a phone that changes when the
-    // browser bar slides away, so the shapes follow it; nothing else is listening to resizes.
-    if (w.ResizeObserver) {
-      var seen = photoBox.clientWidth;
-      new ResizeObserver(function () {
-        var cw = photoBox.clientWidth;
-        if (Math.abs(cw - seen) < 2) return;
-        seen = cw;
-        measure();
-        if (current > -1 && !tl) shapesFor(current, unit).forEach(function (c, k) { gsap.set(shapes[k], c); });
-      }).observe(photoBox);
-    }
-
-    function toChapter(k) {
-      var top = root.getBoundingClientRect().top + w.scrollY;
-      scrollToTarget(top + (root.offsetHeight - w.innerHeight) * ((k + 0.3) / n), { offset: 0, duration: 1.4 });
-    }
-    tabs.forEach(function (t, k) { t.addEventListener('click', function () { toChapter(k); }); });
-    panels.forEach(function (p, k) { p.addEventListener('focusin', function () { if (k !== current) toChapter(k); }); });
   }
 
   /* ------------------------------------------------------------------------
@@ -816,7 +704,7 @@
     safe('contents', initToc);
     safe('about', initAbout);
     safe('stats', initStats);
-    safe('chapters', initChapters);
+    safe('ways', initWays);
     safe('people', initPeople);
     safe('glyphs', initGlyphs);
     safe('strip', initStrip);

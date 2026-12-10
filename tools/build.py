@@ -5,7 +5,7 @@ SITE = "MVolution Partners"
 
 
 def pcircle(p, who, alt="", sizes="(max-width: 860px) 86vw, 34vw", eager=False, cls="pcircle"):
-    """A founder as a circle, in black and white on the site's soft grey."""
+    """A founder as a circle, in natural colour on the site's soft grey."""
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
 
     def one(tone, role, a):
@@ -13,7 +13,7 @@ def pcircle(p, who, alt="", sizes="(max-width: 860px) 86vw, 34vw", eager=False, 
         return (f'<img class="pcircle__{role}" src="{src}-1000.webp" srcset="{src}-520.webp 520w, {src}-1000.webp 1000w" '
                 f'sizes="{sizes}" width="1000" height="1000" alt="{a}" {load}>')
 
-    return f'<span class="{cls}">{one("mist", "img", alt)}</span>'
+    return f'<span class="{cls}">{one("colour", "img", alt)}</span>'
 
 
 def write(rel, html):
@@ -141,41 +141,38 @@ def btn(href, text):
 # Home
 # ---------------------------------------------------------------------------
 
-chapters = [
+ways = [
     {
-        "id": "equity", "name": "Equity", "ghost": ("Equity", "financing"), "scene": "equity",
+        "id": "equity", "name": "Equity", "photo": "fern", "glyph": "equity",
         "text": "Capital in exchange for an ownership stake. We look at what the new capital will fund and how the investment affects existing owners.",
-        "legend": [("20", "Your company"), ("22", "Ownership stake")],
-        "specs": [("Investment", "Up to $100m"), ("Regions", "North America, Europe"), ("Fit", "Significant IP")],
     },
     {
-        "id": "debt", "name": "Debt", "ghost": ("Debt", "financing"), "scene": "debt",
+        "id": "debt", "name": "Debt", "photo": "strata", "glyph": "debt",
         "text": "Capital with a repayment obligation, shaped around your cash flow, your existing borrowing and the timing of your plan.",
-        "legend": [("30", "Principal"), ("32", "Repayments over time")],
-        "specs": [("Investment", "Up to $100m"), ("Regions", "North America, Europe"), ("Shaped by", "Cash flow and timing")],
     },
     {
-        "id": "working-together", "name": "Working with management", "ghost": ("Working", "together"), "scene": "together",
-        "text": "We work with management on operating performance, commercial strategy and sustainability. The priorities depend on the business.",
-        "legend": [("40", "Your management team"), ("42", "MVolution"), ("44", "A shared plan")],
-        "specs": [("Operations", "Performance and pricing"), ("Commercial", "Strategy and sales"), ("Sustainability", "CFA ESG certified")],
+        "id": "working-together", "name": "Working with management", "photo": "river", "glyph": "together",
+        "text": "Beyond the capital, we work with management on operating performance, commercial strategy and sustainability. The priorities depend on the business.",
     },
 ]
+GLYPH = {"equity": 3, "debt": 4, "together": 2}
 
-tabs = "".join(f'<button type="button" data-tab="{i}">{c["name"]}<i aria-hidden="true"></i></button>' for i, c in enumerate(chapters))
-ghosts = "".join(f'<p class="ghost" data-ghost="{i}"><span><span>{c["ghost"][0]}</span></span><span><span>{c["ghost"][1]}</span></span></p>' for i, c in enumerate(chapters))
-panels = ""
-for i, c in enumerate(chapters):
-    legend = "".join(f"<li><span>{n}</span>{t}</li>" for n, t in c["legend"])
-    specs = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in c["specs"])
-    panels += f"""
-          <article class="panel" id="{c['id']}" data-panel="{i}" aria-labelledby="{c['id']}-title">
-            <div class="panel__text">
-              <h3 id="{c['id']}-title">{c['name']}</h3>
-              <p>{c['text']}</p>
-            </div>
-            <dl class="panel__specs">{specs}</dl>
-          </article>"""
+
+def way(i, w, p="./"):
+    parts = "<i></i>" * GLYPH[w["glyph"]]
+    ph = f'{p}assets/images/photos/{w["photo"]}'
+    return f"""
+        <article class="way" id="{w['id']}" aria-labelledby="{w['id']}-title" data-way>
+          <figure class="way__fig" aria-hidden="true">
+            <span class="way__frame"><img src="{ph}-1200.webp" srcset="{ph}-700.webp 700w, {ph}-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 40vw" alt="" loading="lazy" decoding="async"></span>
+            <span class="glyph glyph--{w['glyph']}">{parts}</span>
+          </figure>
+          <div class="way__text">
+            <p class="way__num" data-fade>0{i + 1}</p>
+            <h3 id="{w['id']}-title" data-split>{w['name']}</h3>
+            <p data-lines>{w['text']}</p>
+          </div>
+        </article>"""
 
 
 p = "./"
@@ -221,25 +218,12 @@ home = head(p, "MVolution Partners | Growth capital for companies built on IP",
 
     <section class="approach" id="approach" aria-labelledby="approach-title">
       <div class="intro">
-        <p class="kicker">How we invest</p>
+        <p class="kicker" data-fade>How we invest</p>
         <h2 class="statement statement--md" id="approach-title" data-split>Equity or debt, shaped around what you want to fund, when you need it and how you&rsquo;re financed today.</h2>
       </div>
-      <div class="chapters" data-chapters>
-        <div class="chapters__stage">
-          <div class="chapters__band" aria-hidden="true"></div>
-          <nav class="chapters__tabs" aria-label="Ways we invest">{tabs}</nav>
-          <div class="chapters__art" aria-hidden="true">
-            <div class="chapters__ghosts">{ghosts}</div>
-            <div class="chapters__photos">
-            <figure class="cp"><img src="assets/images/photos/fern-1200.webp" srcset="assets/images/photos/fern-700.webp 700w, assets/images/photos/fern-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="eager" decoding="async"></figure>
-            <figure class="cp"><img src="assets/images/photos/strata-1200.webp" srcset="assets/images/photos/strata-700.webp 700w, assets/images/photos/strata-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="eager" decoding="async"></figure>
-            <figure class="cp"><img src="assets/images/photos/river-1200.webp" srcset="assets/images/photos/river-700.webp 700w, assets/images/photos/river-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="eager" decoding="async"></figure>
-            </div>
-            <div class="chapters__shapes"><i></i><i></i><i></i><i></i></div>
-          </div>
-          {panels}
-        </div>
+      <div class="ways">{"".join(way(i, w) for i, w in enumerate(ways))}
       </div>
+      <p class="ways__more" data-fade>{ulink("investment-approach/", "Our investment approach")}</p>
     </section>
 
     <section class="founders" id="founders" aria-labelledby="founders-title">
@@ -322,7 +306,6 @@ approach = head(p, "Investment approach | MVolution Partners",
         <a href="#investment-fit">Investment fit</a>
         <a href="#financing">Equity and debt</a>
         <a href="#working-together">Working with management</a>
-        <a href="#questions">Common questions</a>
       </nav>
       <div class="reading__body">
         <section class="chapter" id="investment-fit" aria-labelledby="fit-title">
@@ -350,27 +333,8 @@ approach = head(p, "Investment approach | MVolution Partners",
           <h2 id="together-title" data-split>More than financing</h2>
           <div class="chapter__fig compare__fig" data-glyph>{tog_small}</div>
           <p data-lines>We work with portfolio companies on operations, strategy, and sustainability. The priorities depend on the business. For one management team, the discussion might center on operating performance. For another, it might be pricing or sales execution.</p>
-          <p data-lines>Mike brings experience in secured financing and intellectual property monetization from Morgan Stanley and in healthcare growth capital from CRG. Vincent has worked on portfolio operations at HgCapital, including pricing, sales initiatives, and operational efficiency.</p>
           <p data-lines>Both founding partners hold the CFA Institute Certificate in ESG Investing. Sustainability is part of the work alongside commercial and operating priorities.</p>
           <span data-fade>{ulink("../#founders", "Meet the founding partners")}</span>
-        </section>
-
-        <section class="chapter" id="questions" aria-labelledby="questions-title">
-          <h2 id="questions-title" data-split>Common questions</h2>
-          <div class="faq" data-fade>
-            <details>
-              <summary>Do I need to choose equity or debt before reaching out?<span class="plus" aria-hidden="true"></span></summary>
-              <div class="faq__body"><p>No. Start by explaining what you want to fund, your expected timing, and how the business is financed today. If you already have a preference, include it in your note.</p></div>
-            </details>
-            <details>
-              <summary>What should I share about our IP?<span class="plus" aria-hidden="true"></span></summary>
-              <div class="faq__body"><p>Describe the intellectual property at a high level and explain how it helps the business compete or generate revenue. An introductory email can focus on the business case without sharing confidential technical details.</p></div>
-            </details>
-            <details>
-              <summary>Who should I contact?<span class="plus" aria-hidden="true"></span></summary>
-              <div class="faq__body"><p>Contact <a href="../contact/#north-america">Mike Weinmann for North America</a> or <a href="../contact/#europe">Vincent Van Heyste for Europe</a>.</p></div>
-            </details>
-          </div>
         </section>
       </div>
     </div>

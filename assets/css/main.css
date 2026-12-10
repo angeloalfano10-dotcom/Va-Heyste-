@@ -549,171 +549,68 @@ html:not(.js-motion) .cloud, .no-motion .cloud { animation: none; }
 }
 
 /* --------------------------------------------------------------------------
-   Chapters: pinned stage
+   How we invest: three ways, one after another. Each photograph opens from its
+   centre line, the shape assembles over it, and the words rise line by line.
+   Nothing is pinned, so the page scrolls as freely as any other.
    -------------------------------------------------------------------------- */
 
-.chapters { position: relative; height: 400vh; background: var(--mist); }
-.chapters__stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  height: 100dvh; /* follows the browser bar on phones, so the stage never leaves a gap */
-  overflow: hidden;
-  background: var(--mist);
-  isolation: isolate;
-}
-.chapters__band {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: var(--mist-2);
-  visibility: hidden;
-}
-.chapters__tabs {
-  position: absolute;
-  z-index: 6;
-  top: calc(var(--hdr) + 28px);
-  left: var(--gutter);
+.approach { background: var(--mist); padding-bottom: clamp(90px, 14vh, 160px); }
+.ways {
   display: grid;
-  justify-items: start;
-  gap: 6px;
+  gap: clamp(90px, 16vh, 180px);
+  padding: 0 var(--gutter);
 }
-.chapters__tabs button {
-  font-size: var(--t-small);
-  padding: 10px 12px;
-  margin: -10px -12px;
-  text-align: left;
-  color: var(--slate);
-  transition: color 0.4s var(--ease);
+.way {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  align-items: center;
+  scroll-margin-top: calc(var(--hdr) + 24px);
 }
-.chapters__tabs button { position: relative; }
-.chapters__tabs button:hover,
-.chapters__tabs button[aria-current="true"] { color: var(--ink); }
-.chapters__tabs button i {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 6px;
-  height: 1px;
-  background: var(--cyan);
-  transform-origin: left;
-  transform: scaleX(var(--p, 0));
-  pointer-events: none;
-}
-
-.chapters__art { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.chapters__ghosts { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.ghost {
-  position: absolute;
-  left: 50%;
-  top: 47%;
-  font-size: clamp(4.5rem, 13.5vw, 15rem);
-  line-height: 0.86;
-  letter-spacing: -0.06em;
-  white-space: nowrap;
-  color: rgba(17, 40, 76, 0.14);
-  visibility: hidden;
-}
-.ghost > span { display: block; overflow: hidden; padding-bottom: 0.08em; }
-.ghost > span:last-child { padding-left: 1.2em; }
-.ghost > span > span { display: block; }
-
-.chapters__photos {
-  --pw: min(34vw, 520px, 56vh);
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  top: 47%;
-  width: var(--pw);
-  aspect-ratio: 4 / 5;
-  margin: calc(var(--pw) * -0.625) auto 0;
-  background: var(--mist-2);
-}
-/* Each photograph is its own clipped frame, so the picture can scale inside it. */
-.cp {
-  position: absolute;
-  inset: 0;
+.way__fig {
+  grid-column: 2 / span 5;
+  position: relative;
   margin: 0;
-  overflow: hidden;
-  visibility: hidden;
-}
-.cp:first-child { visibility: visible; }
-.cp img {
-  position: absolute;
-  left: 0;
-  top: -4%;
-  width: 100%;
-  height: 108%;
-  object-fit: cover;
-  backface-visibility: hidden;
-}
-.cp { transform: translateZ(0); }
-
-.chapters__shapes {
-  position: absolute;
-  z-index: 4;
-  left: 50%;
-  top: 47%;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-.chapters__shapes i {
-  position: absolute;
-  left: 0;
-  top: 0;
-  background: rgba(54, 197, 242, 0.9);
-}
-/* Blending the shapes into the photographs is a desktop refinement: it is costly
-   and flickers on phones, so touch screens get flat colour instead. */
-@media (hover: hover) and (pointer: fine) {
-  .chapters__ghosts { z-index: 3; mix-blend-mode: multiply; }
-  .chapters__shapes i { background: var(--cyan); mix-blend-mode: multiply; }
-  .glyph i { mix-blend-mode: multiply; }
-}
-
-.panel { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-.panel.is-active { pointer-events: auto; }
-.panel__text {
-  position: absolute;
-  left: var(--gutter);
-  bottom: clamp(28px, 6vh, 64px);
-  width: min(340px, 30vw);
+  aspect-ratio: 4 / 5;
   display: grid;
-  gap: 16px;
+  place-items: center;
 }
-.panel__text h3 { font-size: var(--t-h3); letter-spacing: -0.03em; line-height: 1.1; }
-.panel__text p { font-size: 16px; line-height: 1.5; }
-.panel__specs {
+.way:nth-child(even) .way__fig { grid-column: 7 / span 5; grid-row: 1; }
+.way__frame {
   position: absolute;
-  right: var(--gutter);
-  bottom: clamp(28px, 6vh, 64px);
+  inset: 0;
+  overflow: hidden;
+  background: var(--mist-2);
+}
+.way__frame img {
+  position: absolute;
+  left: 0;
+  top: -6%;
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+}
+.way__fig .glyph { width: 46%; z-index: 1; }
+.way__fig .glyph--together { width: 62%; }
+.way__text {
+  grid-column: 8 / span 4;
   display: grid;
   gap: 18px;
-  text-align: right;
+  align-content: center;
 }
-.panel__specs dt { font-size: 13px; color: var(--slate); margin-bottom: 2px; }
-.panel__specs dd { font-size: 16px; }
-
-/* Without motion: three readable blocks. */
-.no-motion .chapters { height: auto; }
-.no-motion .chapters__stage {
-  position: relative;
-  height: auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 48px;
-  padding: 64px var(--gutter);
+.way:nth-child(even) .way__text { grid-column: 2 / span 4; grid-row: 1; }
+.way__num { font-size: var(--t-small); color: var(--slate); font-variant-numeric: tabular-nums; }
+.way__text h3 {
+  font-size: clamp(2rem, 3.4vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 400;
 }
-.no-motion .chapters__band,
-.no-motion .chapters__tabs,
-.no-motion .chapters__art { display: none; }
-.no-motion .panel { position: static; pointer-events: auto; }
-.no-motion .panel__text,
-.no-motion .panel__specs { position: static; width: auto; text-align: left; }
-.no-motion .panel__specs { margin-top: 24px; }
+.way__text p:not(.way__num) { font-size: 18px; line-height: 1.55; max-width: 40ch; color: var(--ink); }
+.ways__more { text-align: center; margin-top: clamp(80px, 12vh, 140px); }
+@media (hover: hover) and (pointer: fine) {
+  .way__fig .glyph i { mix-blend-mode: multiply; }
+}
 
 /* --------------------------------------------------------------------------
    Founders
@@ -731,7 +628,7 @@ html:not(.js-motion) .cloud, .no-motion .cloud { animation: none; }
 .person:last-child { grid-column: 7 / span 5; margin-top: clamp(60px, 14vh, 160px); }
 .person__photo { width: min(100%, 480px); }
 
-/* Founders are circles, like the logo, in black and white. */
+/* Founders are circles, like the logo, in natural colour. */
 .pcircle {
   position: relative;
   display: block;
@@ -1208,32 +1105,10 @@ details[open] .plus::after { transform: rotate(0deg); }
   .stat__num { font-size: clamp(2.3rem, 11vw, 3.4rem); }
   .stat__label { font-size: 13.5px; }
 
-  /* The chapter stage becomes a column that adapts to the height it is given:
-     tabs, then the picture (whatever room is left), then the words. Nothing overlaps. */
-  .chapters__stage {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    padding: calc(var(--hdr) + 14px) var(--gutter) max(20px, env(safe-area-inset-bottom));
-  }
-  .chapters__tabs { position: static; grid-row: 1; display: flex; flex-wrap: wrap; gap: 0 14px; }
-  .chapters__art {
-    position: relative;
-    inset: auto;
-    grid-row: 2;
-    min-height: 0;
-    margin: 0 calc(var(--gutter) * -1);
-    container-type: size;
-  }
-  .chapters__photos { --pw: min(56vw, 34svh); top: 50%; }
-  @supports (width: 1cqw) { .chapters__photos { --pw: min(62cqw, 64cqh); } }
-  .ghost { top: 50%; font-size: clamp(3.4rem, 17vw, 6rem); }
-  .chapters__shapes { top: 50%; }
-  .panel { position: relative; inset: auto; grid-row: 3; grid-column: 1; display: grid; gap: 14px; padding-top: 10px; }
-  .panel__text { position: static; width: auto; gap: 8px; }
-  .panel__text p { font-size: 15px; line-height: 1.45; }
-  .panel__specs { position: static; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: left; }
-  .panel__specs dd { font-size: 13.5px; }
-  .panel__specs dt { font-size: 12px; }
+  .way { grid-template-columns: 1fr; row-gap: 28px; }
+  .way__fig, .way:nth-child(even) .way__fig { grid-column: 1; grid-row: 1; width: min(100%, 460px); }
+  .way__text, .way:nth-child(even) .way__text { grid-column: 1; grid-row: 2; gap: 12px; }
+  .way__text p:not(.way__num) { font-size: 16.5px; }
 
   .founders__grid { grid-template-columns: 1fr; row-gap: 64px; }
   .person:first-child, .person:last-child { grid-column: 1; margin-top: 0; }
@@ -1261,12 +1136,6 @@ details[open] .plus::after { transform: rotate(0deg); }
   .next__photo { width: 72px; }
 }
 
-@media (max-width: 860px) {
-  .no-motion .chapters__stage { display: block; padding: 48px var(--gutter); }
-  .no-motion .panel { display: block; margin-bottom: 40px; }
-  .no-motion .panel__specs { margin-top: 20px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
@@ -1284,9 +1153,8 @@ html { -webkit-tap-highlight-color: transparent; }
   .cursor { display: none !important; }
 }
 @media (hover: none) {
-  .btn, .hdr__menu, .chapters__tabs button, .faq summary, .person__link { transition: transform 0.5s var(--ease), color 0.4s var(--ease), opacity 0.4s var(--ease); }
+  .btn, .hdr__menu, .faq summary, .person__link { transition: transform 0.5s var(--ease), color 0.4s var(--ease), opacity 0.4s var(--ease); }
   .btn:active, .hdr__menu:active { transform: scale(0.97); transition-duration: 0.12s; }
-  .chapters__tabs button:active { transform: scale(0.96); transition-duration: 0.12s; }
   .faq summary:active { opacity: 0.65; transition-duration: 0.1s; }
 }
 .ftr__links a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.5s var(--ease); padding-bottom: 2px; }
@@ -1296,17 +1164,4 @@ html { -webkit-tap-highlight-color: transparent; }
   .stat:hover { border-color: var(--ink); background: var(--mist); z-index: 1; }
   .strip__item img { transition: transform 1.2s var(--ease); }
   .strip__item:hover img { transform: scale(1.06); }
-}
-
-/* --------------------------------------------------------------------------
-   Phones: a stage that holds still while the browser bar slides
-   -------------------------------------------------------------------------- */
-
-@media (hover: none) {
-  /* svh does not change as the browser bar moves, so nothing inside reflows mid-scroll.
-     The section behind it is the same mist, so a strip of it showing is invisible. */
-  .chapters__stage { height: 100svh; }
-  /* The sweeping slab reads as a stray rectangle on a small screen. The photograph wipe,
-     the words and the shapes carry the change instead. */
-  .chapters__band { display: none; }
 }

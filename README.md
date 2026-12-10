@@ -15,7 +15,7 @@ Open <http://localhost:3000/>.
 | Path | Page |
 | --- | --- |
 | `/` | Home: hero, about the firm, figures, how we invest, founders, contact |
-| `/investment-approach/` | Investment fit, equity and debt, working with management, common questions |
+| `/investment-approach/` | Investment fit, equity and debt, working with management |
 | `/contact/` | Regional contacts and what to include in a first email |
 | `/mike-weinmann/`, `/vincent-van-heyste/` | Biographies |
 
@@ -36,10 +36,11 @@ GSAP (ScrollTrigger, SplitText) and Lenis, vendored in `assets/js/vendor/`. Ever
 - **Opening:** on a visitor's first page the screen is cyan. The logo's circle shrinks onto the full stop of the headline while the words rise, relax out of a condensed cut and tighten into place. Every page change repeats the idea: the circle grows from the click, then settles into the next page's full stop.
 - **Reading:** headings and paragraphs rise line by line out of a mask. The about statement deepens from grey to navy word by word as a mountain photograph opens like a window.
 - **Figures:** the numbers roll like an odometer, and divider lines draw themselves across as their row arrives.
-- **How we invest:** a pinned stage. The photograph, shape, large word and terms change together, with a hairline progress under each tab.
+- **How we invest:** three ways, one after another, nothing pinned. Each photograph opens from its centre line, the shape assembles over it and the words rise line by line. Only transforms follow the scroll.
+- **About:** clouds drift through the mountain and behind the statement, which writes itself in word by word.
 - **Founders:** each portrait opens as a circle from its centre. On a mouse it lifts slightly when chosen.
 - **Details:** the header hides on the way down and draws your progress along its foot; the menu is drawn down and its links rise from masks. On a mouse, labels roll, buttons pull towards the pointer and a small cyan cursor names the action.
-- **Phones:** scrolling is native (the smooth-wheel library is mouse-only). Text is split only at the moment it is revealed and is put back afterwards, so the browser bar sliding in and out can never replay or hide it. The chapter stage lays out to whatever height it has.
+- **Phones:** scrolling is native (the smooth-wheel library is mouse-only). Text is split only at the moment it is revealed and is put back afterwards, so the browser bar sliding in and out can never replay or hide it.
 - **Fallbacks:** with reduced motion, or without JavaScript, every page is static and complete. If a motion module ever fails, nothing stays hidden.
 
 ## Editing
@@ -50,4 +51,4 @@ Pages are generated from one script so the header, menu and footer stay identica
 python3 tools/build.py
 ```
 
-Edit `tools/build.py` (copy and structure), then run it to rewrite the HTML files. Copy comes from the firm's published materials and the founders' biographies. Founder portraits are black-and-white circles (`assets/images/<name>-mist-*.webp`) made from the high-resolution originals on the previous website.
+Edit `tools/build.py` (copy and structure), then run it to rewrite the HTML files. Copy comes from the firm's published materials and the founders' biographies. Founder portraits are natural-colour circles (`assets/images/<name>-colour-*.webp`) made from the high-resolution originals on the previous website.

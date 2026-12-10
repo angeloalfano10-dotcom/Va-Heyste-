@@ -23,7 +23,7 @@ Open <http://localhost:3000/>.
 
 - **Palette:** white paper, light grey panels, the brand navy (`#11284c`) as ink, and the logo's cyan (`#36c5f2`) as flat shapes.
 - **Type:** Archivo throughout, self-hosted, with its OFL license in `assets/fonts/`.
-- **Photography:** Ansel Adams' National Park Service photographs, which are public domain (see `assets/images/photos/SOURCES.md`), in greyscale. The opening uses a high-key print of a single summit (Sinopah, above Two Medicine Lake), mirrored so it stands to the right of the headline.
+- **Photography:** Ansel Adams' National Park Service photographs, which are public domain (see `assets/images/photos/SOURCES.md`), in greyscale. The opening uses a high-key print of a single summit (Sinopah, above Two Medicine Lake), mirrored so it stands to the right of the headline. It comes in three widths (1100, 1500, 1920); phones at 3x take the 1500, half the bytes of the 1920.
 
 ## Motion
 
@@ -52,7 +52,7 @@ Pages are generated from one script so the header, menu and footer stay identica
 python3 tools/build.py
 ```
 
-Edit `tools/build.py` (copy and structure), then run it to rewrite the HTML files. All copy and figures come only from the firm's previous website (mvolutionpartners.com): the home page and the two founders' biographies. Nothing is added that is not there. Founder portraits are natural-colour circles (`assets/images/<name>-colour-*.webp`) made from the high-resolution originals on the previous website.
+Edit `tools/build.py` (copy and structure), then run it to rewrite the HTML files. **Also run it after any change to `assets/css/main.css` or `assets/js/main.js`:** the pages load them as `main.css?v=<fingerprint>`, and browsers keep each fingerprinted copy for a year (`vercel.json`), so a returning visitor only sees an edit once a rebuild has given it a new fingerprint. Photographs and the map data are kept for a day and refreshed in the background. All copy and figures come only from the firm's previous website (mvolutionpartners.com): the home page and the two founders' biographies. Nothing is added that is not there. Founder portraits are natural-colour circles (`assets/images/<name>-colour-*.webp`) made from the high-resolution originals on the previous website.
 
 ## Search
 

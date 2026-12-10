@@ -505,12 +505,12 @@
         gsap.set(veil, { backgroundColor: '#ffffff', opacity: 1 });
         gsap.set(wipe, { width: R * 2, height: R * 2, x: cx - R, y: cy - R, scale: 9 / R, visibility: 'visible' });
         html.classList.remove('is-first');
-        tl.to(wipe, { scale: 15 / R, duration: 0.7, ease: 'power3.inOut' }, 0.1)
-          .to(wipe, { scale: 1, duration: 1.05, ease: 'expo.inOut' }, 0.75)
+        tl.to(wipe, { scale: 15 / R, duration: 0.55, ease: 'power3.inOut' }, 0.05)
+          .to(wipe, { scale: 1, duration: 0.85, ease: 'expo.inOut' }, 0.5)
           // The screen is all cyan now: move the circle onto the full stop without a trace.
-          .set(wipe, { width: r * 2, height: r * 2, x: tx - r, y: ty - r, scale: 1 }, 1.8)
-          .set(veil, { opacity: 0, clearProps: 'backgroundColor' }, 1.8);
-        lead = 1.8;
+          .set(wipe, { width: r * 2, height: r * 2, x: tx - r, y: ty - r, scale: 1 }, 1.35)
+          .set(veil, { opacity: 0, clearProps: 'backgroundColor' }, 1.35);
+        lead = 1.35;
       } else {
         gsap.set(wipe, { width: r * 2, height: r * 2, x: tx - r, y: ty - r, scale: 1, visibility: 'visible' });
         gsap.set(veil, { opacity: 0 });
@@ -532,7 +532,7 @@
       } else tl.set(wipe, { visibility: 'hidden' }, lead + 1.15);
     }
 
-    var late = arriving ? lead + 0.75 : 0.15;
+    var late = arriving ? lead + 0.55 : 0.15;
     gsap.set(lines, { yPercent: 105, opacity: 1 });
     tl.fromTo(lines,
       { yPercent: 105, fontStretch: '74%', letterSpacing: '0.012em' },
@@ -550,7 +550,7 @@
 
     // The mountain and its mist rise into the page behind the headline.
     if (stage.length) {
-      tl.fromTo(stage, { opacity: 0, yPercent: 7 }, { opacity: 1, yPercent: 0, duration: 2.6, ease: EASE, stagger: 0.15 }, late - 0.25);
+      tl.fromTo(stage, { yPercent: 7 }, { yPercent: 0, duration: 2.6, ease: EASE, stagger: 0.15 }, Math.max(0, late - 0.25));
     }
     if (profile) {
       gsap.set(profile, { opacity: 1, clipPath: 'circle(0% at 50% 50%)' });
@@ -599,9 +599,17 @@
       opacity: 1, y: 0, duration: 1, ease: EASE,
       scrollTrigger: { trigger: statement, start: 'top 94%', once: true }
     });
-    gsap.fromTo(split.words, { opacity: 0.13 }, {
-      opacity: 1, ease: 'none', stagger: 0.1,
+    // Off screen the words are simply not drawn; they appear as a faint trace when the line
+    // comes into view and fill from there.
+    gsap.set(split.words, { opacity: 0 });
+    var fill = gsap.fromTo(split.words, { opacity: 0.13 }, {
+      opacity: 1, ease: 'none', stagger: 0.1, immediateRender: false,
       scrollTrigger: { trigger: statement, start: 'top 86%', end: 'top 38%', scrub: 0.5 }
+    });
+    ScrollTrigger.create({
+      trigger: statement, start: 'top bottom',
+      onEnter: function () { if (!fill.progress()) gsap.set(split.words, { opacity: 0.13 }); },
+      onLeaveBack: function () { gsap.set(split.words, { opacity: 0 }); }
     });
 
     // The view settles from a slight zoom as the page moves over it. A transform only.
@@ -790,7 +798,8 @@
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       // If the device struggles, draw fewer pixels; if it still struggles, hand back to the drawn clouds.
-      if (frames < 90) {
+      // One-off stalls (a tab switch, a screenshot) say nothing about the device; skip them.
+      if (frames < 90 && delta < 120) {
         frames++;
         spent += delta;
         if (frames === 90 && spent / frames > 26) {
@@ -1085,9 +1094,6 @@
     safe('accordions', initAccordions);
     safe('contents', initToc);
     safe('about', initAbout);
-    // The mist is prepared in a quiet moment after the opening, so it never costs a frame.
-    var mist = function () { try { initMist(); } catch (err) { if (w.console) console.warn('[mist]', err); } };
-    if (w.requestIdleCallback) w.requestIdleCallback(mist, { timeout: 1800 }); else setTimeout(mist, 900);
     safe('stats', initStats);
     safe('ways', initWays);
     safe('people', initPeople);
@@ -1102,6 +1108,11 @@
     safe('intro', function () { wait = intro(); });
     // Reveals begin once the opening has cleared, so they happen where they can be seen.
     gsap.delayedCall(wait, function () { safe('reveals', initReveals); });
+    // The mist is prepared in a quiet moment after the opening, so it never costs a frame.
+    var mist = function () { try { initMist(); } catch (err) { if (w.console) console.warn('[mist]', err); } };
+    gsap.delayedCall(wait + 0.4, function () {
+      if (w.requestIdleCallback) w.requestIdleCallback(mist, { timeout: 1200 }); else mist();
+    });
 
     if (w.location.hash) {
       var target = d.getElementById(decodeURIComponent(w.location.hash.slice(1)));

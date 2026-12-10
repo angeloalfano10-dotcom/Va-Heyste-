@@ -24,6 +24,8 @@
   var store = (function () { try { return w.sessionStorage; } catch (e) { return null; } })();
   var motion = html.classList.contains('js-motion') && !!(gsap && ScrollTrigger && SplitText);
   var mouse = !!(w.matchMedia && w.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  // Phones and tablets get no cursor, and a different page transition: nothing follows a finger.
+  var touch = !mouse || !!(w.matchMedia && w.matchMedia('(any-pointer: coarse)').matches && !w.matchMedia('(any-hover: hover)').matches);
   var lenis = null;
   var EASE = 'expo.out';
 
@@ -221,12 +223,18 @@
       if (!motion || !veil) return;
       e.preventDefault();
       if (store) store.setItem('mv-leaving', '1');
-      var x = e.clientX || w.innerWidth / 2, y = e.clientY || w.innerHeight / 2;
-      var r = Math.hypot(Math.max(x, w.innerWidth - x), Math.max(y, w.innerHeight - y));
-      var wipe = makeWipe();
       var leave = function () { w.location.href = url.href; };
-      gsap.set(wipe, { width: r * 2, height: r * 2, x: x - r, y: y - r, scale: 0, visibility: 'visible' });
-      gsap.to(wipe, { scale: 1, duration: 0.75, ease: 'expo.in', onComplete: leave });
+      if (touch) {
+        // On a touch screen the colour rises from the bottom edge, like a page being lifted.
+        gsap.set(veil, { backgroundColor: '#36c5f2', opacity: 1, clipPath: 'inset(100% 0% 0% 0%)' });
+        gsap.to(veil, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'expo.inOut', onComplete: leave });
+      } else {
+        var x = e.clientX || w.innerWidth / 2, y = e.clientY || w.innerHeight / 2;
+        var r = Math.hypot(Math.max(x, w.innerWidth - x), Math.max(y, w.innerHeight - y));
+        var wipe = makeWipe();
+        gsap.set(wipe, { width: r * 2, height: r * 2, x: x - r, y: y - r, scale: 0, visibility: 'visible' });
+        gsap.to(wipe, { scale: 1, duration: 0.75, ease: 'expo.in', onComplete: leave });
+      }
       // Never strand a visitor on a blue screen if the animation is interrupted.
       setTimeout(leave, 1600);
     });
@@ -236,7 +244,7 @@
       if (!e.persisted) return;
       if (store) store.removeItem('mv-leaving');
       html.classList.remove('is-arriving');
-      if (motion) { gsap.set(veil, { opacity: 0 }); gsap.set('.wipe', { visibility: 'hidden' }); }
+      if (motion) { gsap.set(veil, { opacity: 0, clearProps: 'clipPath,backgroundColor' }); gsap.set('.wipe', { visibility: 'hidden' }); }
     });
   }
 
@@ -451,12 +459,26 @@
     var media = $('[data-about-media]', section);
     var img = $('img', media);
     var statement = $('[data-words]', section);
+    var kicker = $('[data-about-kicker]', section);
+    var clouds = {};
+    $$('[data-cloud]', section).forEach(function (el) { clouds[el.getAttribute('data-cloud')] = el; });
 
-    var split = SplitText.create(statement, { type: 'words' });
-    // Words deepen to ink as you read. The starting grey still meets AA for large text.
-    gsap.fromTo(split.words, { color: '#8593a8' }, {
-      color: '#11284c', ease: 'none', stagger: 0.1,
-      scrollTrigger: { trigger: section, start: 'top 40%', end: 'top -40%', scrub: 0.5 }
+    // The statement writes itself in word by word, each word lifting out of a soft blur.
+    var split = SplitText.create(statement, { type: 'words', wordsClass: 'w' });
+    var blur = mouse ? 'blur(7px)' : 'blur(0px)';
+    gsap.set(split.words, { opacity: 0, y: 26, filter: blur });
+    gsap.set(statement, { opacity: 1 });
+    gsap.set(kicker, { opacity: 0, y: 12 });
+    ScrollTrigger.create({
+      trigger: statement, start: 'top 84%', once: true,
+      onEnter: function () {
+        gsap.timeline()
+          .to(kicker, { opacity: 1, y: 0, duration: 1, ease: EASE })
+          .to(split.words, {
+            opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.25, ease: EASE, stagger: 0.055,
+            clearProps: 'filter'
+          }, 0.12);
+      }
     });
     var side = w.innerWidth < 860 ? 9 : 20;
     gsap.fromTo(media, { yPercent: 22, clipPath: 'inset(0% ' + side + '% 0% ' + side + '%)' }, {
@@ -467,6 +489,13 @@
       scale: 1, ease: 'none',
       scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom bottom', scrub: true }
     });
+
+    // Clouds drift on their own (CSS); scrolling also slides each bank sideways at its own pace.
+    var travel = w.innerWidth < 860 ? 22 : 12;
+    var run = { trigger: section, start: 'top bottom', end: 'bottom bottom', scrub: 0.8 };
+    if (clouds.far) gsap.fromTo(clouds.far, { xPercent: travel * -0.6 }, { xPercent: travel * 0.6, ease: 'none', scrollTrigger: run });
+    if (clouds.near) gsap.fromTo(clouds.near, { xPercent: travel * 0.9, yPercent: 10 }, { xPercent: travel * -0.9, yPercent: -4, ease: 'none', scrollTrigger: run });
+    if (clouds.sky) gsap.fromTo(clouds.sky, { xPercent: travel * 0.5 }, { xPercent: travel * -0.5, ease: 'none', scrollTrigger: run });
   }
 
   /* ------------------------------------------------------------------------

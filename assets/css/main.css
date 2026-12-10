@@ -438,6 +438,45 @@ h1, h2, h3 { font-weight: 400; }
   object-position: 50% 60%;
 }
 
+/* Clouds pass through the mountain and drift behind the statement. Each bank is a
+   strip two tiles wide that slides one tile and repeats; GSAP moves the wrapper
+   (scroll parallax) so the two motions never fight over one transform. */
+.about__sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 70%, transparent 100%);
+}
+.cloudwrap {
+  --tile: max(100vw, 130svh);
+  position: absolute;
+  left: 0;
+  width: var(--tile);
+  pointer-events: none;
+  will-change: transform;
+}
+.cloud {
+  display: block;
+  width: 200%;
+  height: 100%;
+  background-repeat: repeat-x;
+  background-size: 50% 100%;
+  animation: drift 120s linear infinite;
+  will-change: transform;
+}
+.about__sky .cloudwrap { top: 6%; height: 52%; }
+.cloud--sky { background-image: url("../images/clouds/sky.webp"); animation-duration: 160s; }
+.about__media .cloudwrap { z-index: 1; }
+.cloudwrap--far { bottom: 24%; height: 44%; }
+.cloudwrap--near { bottom: -6%; height: 52%; }
+.cloud--far { background-image: url("../images/clouds/bank-far.webp"); animation-duration: 150s; }
+.cloud--near { background-image: url("../images/clouds/bank-near.webp"); animation-duration: 90s; animation-direction: reverse; }
+@keyframes drift { to { transform: translate3d(-50%, 0, 0); } }
+html:not(.js-motion) .cloud, .no-motion .cloud { animation: none; }
+
 
 /* --------------------------------------------------------------------------
    Facts
@@ -1095,6 +1134,8 @@ details[open] .plus::after { transform: rotate(0deg); }
 .motion-fallback [data-fade],
 .motion-fallback [data-lines],
 .motion-fallback [data-split],
+.motion-fallback [data-words],
+.motion-fallback [data-about-kicker],
 .motion-fallback [data-reveal-hero],
 .motion-fallback .hero__title .line > span,
 .motion-fallback .phero__title .line > span {
@@ -1116,6 +1157,8 @@ details[open] .plus::after { transform: rotate(0deg); }
 .js-motion [data-fade] { opacity: 0; }
 .js-motion [data-lines] { opacity: 0; }
 .js-motion [data-split] { opacity: 0; }
+.js-motion [data-words] { opacity: 0; }
+.js-motion [data-about-kicker] { opacity: 0; }
 .js-motion [data-reveal-hero] { opacity: 0; }
 .js-motion .hero__title .line > span,
 .js-motion .phero__title .line > span { opacity: 0; }
@@ -1221,4 +1264,27 @@ details[open] .plus::after { transform: rotate(0deg); }
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Touch: no pointer cursor, no grey flash on tap, a clear press response
+   -------------------------------------------------------------------------- */
+
+html { -webkit-tap-highlight-color: transparent; }
+@media (hover: none), (pointer: coarse) {
+  .cursor { display: none !important; }
+}
+@media (hover: none) {
+  .btn, .hdr__menu, .chapters__tabs button, .faq summary, .person__link { transition: transform 0.5s var(--ease), color 0.4s var(--ease), opacity 0.4s var(--ease); }
+  .btn:active, .hdr__menu:active { transform: scale(0.97); transition-duration: 0.12s; }
+  .chapters__tabs button:active { transform: scale(0.96); transition-duration: 0.12s; }
+  .faq summary:active { opacity: 0.65; transition-duration: 0.1s; }
+}
+.ftr__links a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.5s var(--ease); padding-bottom: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .ftr__links a:hover { text-decoration: none; background-size: 100% 1px; }
+  .stat { transition: border-color 0.5s var(--ease), background-color 0.5s var(--ease); }
+  .stat:hover { border-color: var(--ink); background: var(--mist); z-index: 1; }
+  .strip__item img { transition: transform 1.2s var(--ease); }
+  .strip__item:hover img { transform: scale(1.06); }
 }

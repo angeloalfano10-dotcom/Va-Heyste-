@@ -106,6 +106,7 @@
       var y = w.scrollY;
       var max = Math.max(1, d.documentElement.scrollHeight - w.innerHeight);
       hdr.style.setProperty('--prog', clamp(y / max, 0, 1).toFixed(4));
+      hdr.classList.toggle('is-top', y < 12);
       if (menuOpen) { lastY = y; return; }
       var hide = hidden;
       if (y > 200 && y > lastY + 3) hide = true;
@@ -479,11 +480,12 @@
     var tl = gsap.timeline();
     var dots = $$('.hero__title .dot, .phero__title .dot');
     var arriving = html.classList.contains('is-arriving') && !!veil;
+    var first = arriving && html.classList.contains('is-first');
     var lines = $$('.hero__title .line > span, .phero__title .line > span');
     var profile = $('.profile__photo');
-    var heroPhoto = $('[data-hero-photo]');
-    var late = arriving ? 0.75 : 0.15;
+    var stage = $$('.opening__stage .about__media, .opening__stage .about__sky');
     var follow = null;
+    var lead = 0;
 
     if (store) { store.setItem('mv-seen', '1'); store.removeItem('mv-leaving'); }
 
@@ -495,10 +497,26 @@
       var tr = target ? target.width / 2 : 0;
       var r = Math.hypot(Math.max(tx, w.innerWidth - tx), Math.max(ty, w.innerHeight - ty));
       var wipe = makeWipe();
-      gsap.set(wipe, { width: r * 2, height: r * 2, x: tx - r, y: ty - r, scale: 1, visibility: 'visible' });
-      gsap.set(veil, { opacity: 0 });
+
+      if (first) {
+        // A first visit opens on the logo's circle alone, in the middle of a white page.
+        // It takes a breath, floods the screen, and then lands as the headline's full stop.
+        var cx = w.innerWidth / 2, cy = w.innerHeight / 2, R = Math.hypot(cx, cy);
+        gsap.set(veil, { backgroundColor: '#ffffff', opacity: 1 });
+        gsap.set(wipe, { width: R * 2, height: R * 2, x: cx - R, y: cy - R, scale: 9 / R, visibility: 'visible' });
+        html.classList.remove('is-first');
+        tl.to(wipe, { scale: 15 / R, duration: 0.7, ease: 'power3.inOut' }, 0.1)
+          .to(wipe, { scale: 1, duration: 1.05, ease: 'expo.inOut' }, 0.75)
+          // The screen is all cyan now: move the circle onto the full stop without a trace.
+          .set(wipe, { width: r * 2, height: r * 2, x: tx - r, y: ty - r, scale: 1 }, 1.8)
+          .set(veil, { opacity: 0, clearProps: 'backgroundColor' }, 1.8);
+        lead = 1.8;
+      } else {
+        gsap.set(wipe, { width: r * 2, height: r * 2, x: tx - r, y: ty - r, scale: 1, visibility: 'visible' });
+        gsap.set(veil, { opacity: 0 });
+      }
       html.classList.remove('is-arriving');
-      tl.to(wipe, { scale: Math.max(tr / r, 0.001), duration: 1.1, ease: 'expo.inOut' }, 0.05);
+      tl.to(wipe, { scale: Math.max(tr / r, 0.001), duration: 1.1, ease: 'expo.inOut' }, lead + 0.05);
       if (target) {
         gsap.set(dots, { opacity: 0 });
         // The circle sits on the screen, the full stop on the page. If the visitor scrolls
@@ -510,10 +528,11 @@
           var drift = dotLine ? gsap.getProperty(dotLine, 'y') : 0;
           gsap.set(wipe, { y: ty - r + (startY - w.scrollY) + drift });
         };
-        gsap.ticker.add(follow);
-      } else tl.set(wipe, { visibility: 'hidden' }, 1.15);
+        tl.add(function () { gsap.ticker.add(follow); }, lead);
+      } else tl.set(wipe, { visibility: 'hidden' }, lead + 1.15);
     }
 
+    var late = arriving ? lead + 0.75 : 0.15;
     gsap.set(lines, { yPercent: 105, opacity: 1 });
     tl.fromTo(lines,
       { yPercent: 105, fontStretch: '74%', letterSpacing: '0.012em' },
@@ -529,10 +548,9 @@
     }
     if (dots.length && !arriving) tl.fromTo(dots, { scale: 0 }, { scale: 1, duration: 1.1, ease: 'elastic.out(1, 0.55)' }, 1.05);
 
-    if (heroPhoto) {
-      tl.fromTo(heroPhoto, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' }, arriving ? 0.6 : 0.35)
-        .fromTo($('img', heroPhoto), { scale: 1.3 }, { scale: 1, duration: 2.2, ease: EASE }, arriving ? 0.6 : 0.35);
-      gsap.to(heroPhoto, { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true } });
+    // The mountain and its mist rise into the page behind the headline.
+    if (stage.length) {
+      tl.fromTo(stage, { opacity: 0, yPercent: 7 }, { opacity: 1, yPercent: 0, duration: 2.6, ease: EASE, stagger: 0.15 }, late - 0.25);
     }
     if (profile) {
       gsap.set(profile, { opacity: 1, clipPath: 'circle(0% at 50% 50%)' });
@@ -543,14 +561,20 @@
 
     var hero = $('[data-hero]');
     if (hero) {
+      // As the page moves on, the headline lifts away line by line, each at its own pace,
+      // and the words beside it step back, leaving the mountain to the statement.
       $$('.line', hero).forEach(function (line, i) {
         gsap.to(line, {
-          y: -(60 + i * 70), ease: 'none',
+          y: -(90 + i * 110), ease: 'none',
           scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
         });
       });
+      gsap.fromTo($$('.hero__aside > *, .hero__scroll > *', hero), { opacity: 1, y: 0 }, {
+        opacity: 0, y: -40, ease: 'none', immediateRender: false,
+        scrollTrigger: { trigger: hero, start: 'top top', end: '55% top', scrub: true }
+      });
     }
-    return arriving ? 1.7 : 0.35;
+    return arriving ? lead + 1.7 : 0.35;
   }
 
   /* ------------------------------------------------------------------------
@@ -567,32 +591,28 @@
     var clouds = {};
     $$('[data-cloud]', section).forEach(function (el) { clouds[el.getAttribute('data-cloud')] = el; });
 
-    // The whole statement is there from the start as a faint trace, and fills in word by
-    // word as you scroll, so the line reads at the pace you move. Opacity only: no repaints.
+    // The statement is there from the start as a faint trace and fills in word by word as
+    // it passes over the mountain, so the line reads at the pace you move. Opacity only.
     var split = SplitText.create(statement, { type: 'words', wordsClass: 'w' });
     gsap.set(statement, { opacity: 1 });
     gsap.fromTo(kicker, { opacity: 0, y: 12 }, {
       opacity: 1, y: 0, duration: 1, ease: EASE,
-      scrollTrigger: { trigger: statement, start: 'top 88%', once: true }
+      scrollTrigger: { trigger: statement, start: 'top 94%', once: true }
     });
     gsap.fromTo(split.words, { opacity: 0.13 }, {
       opacity: 1, ease: 'none', stagger: 0.1,
-      scrollTrigger: { trigger: section, start: 'top 72%', end: 'top -55%', scrub: 0.5 }
+      scrollTrigger: { trigger: statement, start: 'top 86%', end: 'top 38%', scrub: 0.5 }
     });
 
-    // The mountain rises into place and settles from a slight zoom. Transforms only.
-    gsap.fromTo(media, { yPercent: 18 }, {
-      yPercent: 0, ease: 'none',
-      scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true }
-    });
-    gsap.fromTo(img, { scale: 1.16 }, {
+    // The view settles from a slight zoom as the page moves over it. A transform only.
+    gsap.fromTo(img, { scale: 1.14 }, {
       scale: 1, ease: 'none',
-      scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom bottom', scrub: true }
+      scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true }
     });
 
-    // Clouds drift on their own (CSS); scrolling also slides each bank sideways at its own pace.
+    // The drawn clouds (used when the live mist is not) drift on their own and slide with the scroll.
     var travel = 10;
-    var run = { trigger: section, start: 'top bottom', end: 'bottom bottom', scrub: 0.8 };
+    var run = { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.8 };
     if (clouds.far) gsap.fromTo(clouds.far, { xPercent: travel * -0.6 }, { xPercent: travel * 0.6, ease: 'none', scrollTrigger: run });
     if (clouds.near) gsap.fromTo(clouds.near, { xPercent: travel * 0.9, yPercent: 8 }, { xPercent: travel * -0.9, yPercent: -4, ease: 'none', scrollTrigger: run });
     if (clouds.sky) gsap.fromTo(clouds.sky, { xPercent: travel * 0.5 }, { xPercent: travel * -0.5, ease: 'none', scrollTrigger: run });
@@ -730,7 +750,7 @@
     // The mist lifts while the statement is read.
     var lift = 0;
     ScrollTrigger.create({
-      trigger: section, start: 'top 72%', end: 'top -55%',
+      trigger: $('[data-words]', section) || section, start: 'top 86%', end: 'top 38%',
       onUpdate: function (self) { lift = self.progress; }
     });
 
@@ -839,13 +859,13 @@
     if (!mouse) return;
 
     // The hero photograph and the headline sit at different depths under the pointer.
-    var heroPhoto = $('[data-hero-photo] img');
+    var heroPhoto = $('.opening__stage [data-about-media] img');
     var heroLines = $$('.hero__title .line');
-    if (heroPhoto) {
+    if (heroPhoto && heroLines.length) {
       var hx = gsap.quickTo(heroPhoto, 'x', { duration: 1.4, ease: 'power3' });
       var hy = gsap.quickTo(heroPhoto, 'y', { duration: 1.4, ease: 'power3' });
       var lx = heroLines.map(function (l) { return gsap.quickTo(l, 'x', { duration: 1.6, ease: 'power3' }); });
-      var hero = $('[data-hero]');
+      var hero = $('.opening');
       hero.addEventListener('pointermove', function (e) {
         var cx = e.clientX / w.innerWidth - 0.5, cy = e.clientY / w.innerHeight - 0.5;
         hx(cx * -18); hy(cy * -12);

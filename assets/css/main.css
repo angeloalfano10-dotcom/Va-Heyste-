@@ -110,6 +110,20 @@ h1, h2, h3 { font-weight: 400; }
   visibility: hidden;
 }
 .is-arriving .veil { background: var(--cyan); }
+/* A first visit opens on the logo's circle alone, in the middle of a white page. It is
+   drawn by CSS so it is there from the very first paint; the script then takes it over. */
+.is-arriving.is-first .veil { background: var(--white); }
+.is-arriving.is-first .veil::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
 
 /* --------------------------------------------------------------------------
    Shared type
@@ -255,7 +269,11 @@ h1, h2, h3 { font-weight: 400; }
   align-items: stretch;
   background: var(--white);
   border-bottom: 1px solid var(--rule);
+  transition: background-color 0.6s var(--ease), border-color 0.6s var(--ease);
 }
+/* At the very top the header floats over the page; it settles into a bar once you move. */
+.hdr.is-top { background-color: transparent; border-bottom-color: transparent; }
+.menu-open .hdr.is-top { background-color: var(--white); }
 .hdr__brand {
   align-self: center;
   justify-self: start;
@@ -364,18 +382,19 @@ h1, h2, h3 { font-weight: 400; }
 .hero {
   position: relative;
   min-height: 100svh;
-  padding: calc(var(--hdr) + clamp(48px, 12vh, 150px)) var(--gutter) clamp(40px, 8vh, 80px);
+  padding: calc(var(--hdr) + clamp(36px, 9vh, 120px)) var(--gutter) clamp(36px, 7vh, 72px);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-rows: 1fr auto;
   column-gap: 24px;
 }
 .hero__title {
-  grid-column: 2 / -1;
+  grid-column: 1 / -1;
   grid-row: 1;
   position: relative;
   z-index: 2;
-  font-size: clamp(4.4rem, 10.6vw, 12.2rem);
+  margin-left: -0.04em;
+  font-size: clamp(4.6rem, 13.8vw, 16.5rem);
   font-weight: 400;
   line-height: 0.84;
   letter-spacing: -0.06em;
@@ -383,24 +402,11 @@ h1, h2, h3 { font-weight: 400; }
 }
 .hero__title .line:nth-child(2) { padding-left: 0.62em; }
 .hero__title .line:nth-child(3) { padding-left: 1.24em; }
-.hero__photo {
-  grid-column: 9 / span 3;
-  grid-row: 1;
-  align-self: start;
-  justify-self: end;
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: calc(52svh * 0.8);
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  background: var(--mist);
-}
-.hero__photo img { width: 100%; height: 100%; object-fit: cover; }
 .hero__aside {
-  grid-column: 9 / span 3;
+  grid-column: 9 / span 4;
   grid-row: 2;
-  margin-top: 32px;
+  align-self: end;
+  max-width: 30ch;
   display: grid;
   gap: 22px;
   justify-items: start;
@@ -422,27 +428,34 @@ h1, h2, h3 { font-weight: 400; }
    About: statement and Fig. 1
    -------------------------------------------------------------------------- */
 
-.about { position: relative; height: 260vh; }
-.about__sticky {
+/* The opening is one scene. The mountain (with its mist) holds still while the page
+   scrolls over it: first the headline, which lifts away, then the statement, which fills
+   in word by word as it passes. Plain scrolling over a background that stays put. */
+.opening { position: relative; }
+.opening__stage {
   position: sticky;
   top: 0;
+  z-index: 0;
   height: 100svh;
-  padding: calc(var(--hdr) + 5vh) var(--gutter) 3vh;
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  justify-items: center;
-  text-align: center;
-  row-gap: 22px;
+  margin-bottom: -100svh;
   overflow: hidden;
 }
-.about .statement { position: relative; z-index: 2; max-width: 22ch; }
-.about .kicker { position: relative; z-index: 2; }
-.about__sticky { align-content: start; grid-template-rows: auto auto; padding-top: calc(var(--hdr) + 12vh); }
+.opening .hero, .opening .about { position: relative; z-index: 1; }
+.about {
+  min-height: 125svh;
+  padding: 45svh var(--gutter) 0;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  row-gap: 22px;
+  text-align: center;
+}
+.about .statement { max-width: 22ch; }
 
 /* The mountain in cloud, rising out of the page under the statement. */
 .about__media {
   position: absolute;
-  inset: 22% 0 0 0;
+  inset: 16% 0 0 0;
   z-index: 1;
   overflow: hidden;
   /* Faded on all four sides, so the mountain and its clouds dissolve into the page. */
@@ -1118,6 +1131,10 @@ details[open] .plus::after { transform: rotate(0deg); }
 .js-motion [data-words] { opacity: 0; }
 .js-motion [data-about-kicker] { opacity: 0; }
 .js-motion [data-reveal-hero] { opacity: 0; }
+.js-motion .opening__stage .about__media,
+.js-motion .opening__stage .about__sky { opacity: 0; }
+.motion-fallback .opening__stage .about__media,
+.motion-fallback .opening__stage .about__sky { opacity: 1 !important; }
 .js-motion .hero__title .line > span,
 .js-motion .phero__title .line > span { opacity: 0; }
 
@@ -1126,7 +1143,8 @@ details[open] .plus::after { transform: rotate(0deg); }
    -------------------------------------------------------------------------- */
 
 @media (max-width: 1100px) {
-  .hero__aside, .phero__aside { grid-column: 7 / span 5; }
+  .hero__aside { grid-column: 8 / span 5; }
+  .phero__aside { grid-column: 7 / span 5; }
   .facts__copy { grid-column: 1 / span 5; }
   .facts__cards { grid-column: 6 / -1; }
   .reading__body { grid-column: 4 / -1; }
@@ -1140,17 +1158,16 @@ details[open] .plus::after { transform: rotate(0deg); }
   .hdr__nav, .hdr__cta { display: none; }
   .hdr__menu { display: flex; }
 
-  .hero { padding-top: calc(var(--hdr) + 14vh); row-gap: 64px; }
-  .hero__title { grid-column: 1 / -1; font-size: clamp(3.3rem, 18.4vw, 7.4rem); align-self: start; }
+  .hero { padding-top: calc(var(--hdr) + 9vh); row-gap: 64px; }
+  .hero__title { grid-column: 1 / -1; font-size: clamp(3.3rem, 21vw, 8.6rem); align-self: start; }
   .hero__title .line:nth-child(2) { padding-left: 0.36em; }
   .hero__title .line:nth-child(3) { padding-left: 0.72em; }
-  .hero { grid-template-rows: auto auto auto; row-gap: 40px; }
-  .hero__aside { grid-column: 2 / -1; grid-row: 3; margin-top: 0; }
+  .hero { grid-template-rows: auto 1fr auto; row-gap: 32px; }
+  .hero__aside { grid-column: 1 / -1; grid-row: 3; margin-top: 0; max-width: 34ch; }
   .hero__scroll { display: none; }
-  .hero__photo { grid-column: 6 / -1; grid-row: 2; max-width: none; justify-self: stretch; }
 
-  .about { height: 220vh; }
-  .about__media { inset: 34% 0 0 0; }
+  .about { padding-top: 40svh; }
+  .about__media { inset: 26% 0 0 0; }
   .about__media img { object-position: 82% 58%; }
 
   .facts { display: block; }

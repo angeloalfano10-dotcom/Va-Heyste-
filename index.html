@@ -36,6 +36,7 @@
       if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       h.className = 'js-motion';
       if (s && (s.getItem('mv-leaving') || (!s.getItem('mv-seen') && !w.location.hash))) h.classList.add('is-arriving');
+      if (s && !s.getItem('mv-leaving') && !s.getItem('mv-seen') && !w.location.hash) h.classList.add('is-first');
       w.setTimeout(function () {
         if (!w.MV_READY) h.className = 'no-motion';
       }, 4000);
@@ -84,26 +85,28 @@
   </div>
 
   <main id="main" tabindex="-1">
-    <section class="hero" aria-labelledby="hero-title" data-hero>
-      <h1 class="hero__title" id="hero-title" aria-label="Partner in growth capital."><span class="line"><span>Partner</span></span><span class="line"><span>in growth</span></span><span class="line"><span>capital<span class='dot' aria-hidden='true'></span></span></span></h1>
-      <figure class="hero__photo" aria-hidden="true" data-hero-photo><img src="assets/images/photos/summit-tall-700.webp" srcset="assets/images/photos/summit-tall-700.webp 700w, assets/images/photos/summit-tall-1200.webp 1200w" sizes="(max-width: 860px) 60vw, 26vw" width="1200" height="1500" alt="" fetchpriority="high"></figure>
-      <div class="hero__aside" data-reveal-hero>
-        <p>Equity and debt financing of up to $100&nbsp;million for companies with significant intellectual property in North America and Europe.</p>
-        <a class="ulink" href="#approach">How we invest</a>
-      </div>
-      <p class="hero__scroll" data-reveal-hero><span class="cue" aria-hidden="true"></span>Scroll</p>
-    </section>
-
-    <section class="about" id="about" aria-labelledby="about-title" data-about>
-      <div class="about__sticky">
-        <div class="about__sky" aria-hidden="true"><span class="cloudwrap" data-cloud="sky"><span class="cloud cloud--sky"></span></span></div>
-        <p class="kicker" data-about-kicker>About MVolution</p>
-        <h2 class="statement" id="about-title" data-words>Growth capital solutions for companies with significant intellectual property assets.</h2>
-        <figure class="about__media" aria-hidden="true" data-about-media>
-          <img class="" src="assets/images/photos/mist-pale-1920.webp" srcset="assets/images/photos/mist-pale-1100.webp 1100w, assets/images/photos/mist-pale-1920.webp 1920w" sizes="100vw" alt="" loading="lazy" decoding="async">
+    <section class="opening" data-about>
+      <div class="opening__stage" aria-hidden="true">
+        <div class="about__sky"><span class="cloudwrap" data-cloud="sky"><span class="cloud cloud--sky"></span></span></div>
+        <figure class="about__media" data-about-media>
+          <img src="assets/images/photos/mist-pale-1920.webp" srcset="assets/images/photos/mist-pale-1100.webp 1100w, assets/images/photos/mist-pale-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="" fetchpriority="high" decoding="async">
           <span class="cloudwrap cloudwrap--far" data-cloud="far"><span class="cloud cloud--far"></span></span>
           <span class="cloudwrap cloudwrap--near" data-cloud="near"><span class="cloud cloud--near"></span></span>
         </figure>
+      </div>
+
+      <div class="hero" data-hero>
+        <h1 class="hero__title" id="hero-title" aria-label="Partner in growth capital."><span class="line"><span>Partner</span></span><span class="line"><span>in growth</span></span><span class="line"><span>capital<span class='dot' aria-hidden='true'></span></span></span></h1>
+        <div class="hero__aside" data-reveal-hero>
+          <p>Equity and debt financing of up to $100&nbsp;million for companies with significant intellectual property in North America and Europe.</p>
+          <a class="ulink" href="#approach">How we invest</a>
+        </div>
+        <p class="hero__scroll" data-reveal-hero><span class="cue" aria-hidden="true"></span><span>Scroll</span></p>
+      </div>
+
+      <div class="about" id="about" aria-labelledby="about-title">
+        <p class="kicker" data-about-kicker>About MVolution</p>
+        <h2 class="statement" id="about-title" data-words>Growth capital solutions for companies with significant intellectual property assets.</h2>
       </div>
     </section>
 

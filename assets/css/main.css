@@ -437,8 +437,15 @@ h1, h2, h3 { font-weight: 400; }
   inset: 22% 0 0 0;
   z-index: 1;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 82%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 82%, transparent 100%);
+  /* Faded on all four sides, so the mountain and its clouds dissolve into the page. */
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 34%, #000 80%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 34%, #000 80%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-composite: intersect;
 }
 .about__media img {
   width: 100%;
@@ -459,11 +466,12 @@ h1, h2, h3 { font-weight: 400; }
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 70%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 70%, transparent 100%);
 }
+/* Each bank is wider than the screen on both sides, so sliding it never shows an end. */
 .cloudwrap {
   --tile: max(100vw, 130svh);
   position: absolute;
-  left: 0;
-  width: var(--tile);
+  left: -30vw;
+  width: calc(var(--tile) + 60vw);
   pointer-events: none;
   will-change: transform;
 }
@@ -479,8 +487,8 @@ h1, h2, h3 { font-weight: 400; }
 .about__sky .cloudwrap { top: 6%; height: 52%; }
 .cloud--sky { background-image: url("../images/clouds/sky.webp"); animation-duration: 160s; }
 .about__media .cloudwrap { z-index: 1; }
-.cloudwrap--far { bottom: 24%; height: 44%; }
-.cloudwrap--near { bottom: -6%; height: 52%; }
+.cloudwrap--far { bottom: 20%; height: 50%; }
+.cloudwrap--near { bottom: -8%; height: 62%; }
 .cloud--far { background-image: url("../images/clouds/bank-far.webp"); animation-duration: 150s; }
 .cloud--near { background-image: url("../images/clouds/bank-near.webp"); animation-duration: 90s; animation-direction: reverse; }
 @keyframes drift { to { transform: translate3d(-50%, 0, 0); } }
@@ -1106,6 +1114,7 @@ details[open] .plus::after { transform: rotate(0deg); }
 
   .about { height: 220vh; }
   .about__media { inset: 34% 0 0 0; }
+  .about__media img { object-position: 82% 58%; }
 
   .facts { display: block; }
   .facts__copy { position: static; margin-bottom: 48px; }

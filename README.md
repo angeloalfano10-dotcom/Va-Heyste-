@@ -38,7 +38,7 @@ GSAP (ScrollTrigger, SplitText) and Lenis, vendored in `assets/js/vendor/`. Ever
 - **Reading:** headings and paragraphs rise line by line out of a mask. The about statement deepens from grey to navy word by word as a mountain photograph opens like a window.
 - **Figures:** the numbers roll like an odometer, and divider lines draw themselves across as their row arrives.
 - **How we invest:** three ways, one after another, nothing pinned. Each photograph opens from its centre line, the shape assembles over it and the words rise line by line. Only transforms follow the scroll.
-- **About:** clouds drift through the mountain and behind the statement, which writes itself in word by word.
+- **About:** a pale, grained print of the mountain dissolves into the page on every side while soft clouds drift through it. The statement is there from the start as a faint trace and fills in word by word as you scroll. `tools/make-clouds.py` makes the clouds and the pale print.
 - **Founders:** each portrait opens as a circle from its centre. On a mouse it lifts slightly when chosen.
 - **Details:** the header hides on the way down and draws your progress along its foot; the menu is drawn down and its links rise from masks. On a mouse, labels roll, buttons pull towards the pointer and a small cyan cursor names the action.
 - **Phones:** scrolling is native (the smooth-wheel library is mouse-only). Text is split only at the moment it is revealed and is put back afterwards, so the browser bar sliding in and out can never replay or hide it.

@@ -319,7 +319,7 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
         <p class="kicker" data-about-kicker>About MVolution</p>
         <h2 class="statement" id="about-title" data-words>A growth capital firm for companies where intellectual property is central to what they sell and how they compete.</h2>
         <figure class="about__media" aria-hidden="true" data-about-media>
-          <img class="" src="assets/images/photos/mist-1920.webp" srcset="assets/images/photos/mist-1100.webp 1100w, assets/images/photos/mist-1920.webp 1920w" sizes="100vw" alt="" loading="lazy" decoding="async">
+          <img class="" src="assets/images/photos/mist-pale-1920.webp" srcset="assets/images/photos/mist-pale-1100.webp 1100w, assets/images/photos/mist-pale-1920.webp 1920w" sizes="100vw" alt="" loading="lazy" decoding="async">
           <span class="cloudwrap cloudwrap--far" data-cloud="far"><span class="cloud cloud--far"></span></span>
           <span class="cloudwrap cloudwrap--near" data-cloud="near"><span class="cloud cloud--near"></span></span>
         </figure>

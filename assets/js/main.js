@@ -515,44 +515,34 @@
     var clouds = {};
     $$('[data-cloud]', section).forEach(function (el) { clouds[el.getAttribute('data-cloud')] = el; });
 
-    // The statement writes itself in word by word, each word lifting out of a soft blur.
+    // The whole statement is there from the start as a faint trace, and fills in word by
+    // word as you scroll, so the line reads at the pace you move. Opacity only: no repaints.
     var split = SplitText.create(statement, { type: 'words', wordsClass: 'w' });
-    var blur = mouse ? 'blur(7px)' : 'blur(0px)';
-    gsap.set(split.words, { opacity: 0, y: 26, filter: blur });
     gsap.set(statement, { opacity: 1 });
-    gsap.set(kicker, { opacity: 0, y: 12 });
-    ScrollTrigger.create({
-      trigger: statement, start: 'top 84%', once: true,
-      onEnter: function () {
-        gsap.timeline()
-          .to(kicker, { opacity: 1, y: 0, duration: 1, ease: EASE })
-          .to(split.words, {
-            opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.25, ease: EASE, stagger: 0.055,
-            clearProps: 'filter'
-          }, 0.12);
-      }
+    gsap.fromTo(kicker, { opacity: 0, y: 12 }, {
+      opacity: 1, y: 0, duration: 1, ease: EASE,
+      scrollTrigger: { trigger: statement, start: 'top 88%', once: true }
     });
-    // The window onto the mountain widens as it rises. Transforms only, so nothing repaints:
-    // the window is scaled across and the picture inside is scaled back, so it never stretches.
-    var widen = 1, zoom = 1.18;
-    var fit = function () { gsap.set(img, { scaleX: zoom / widen, scaleY: zoom }); };
-    gsap.fromTo(media, { yPercent: 22, scaleX: w.innerWidth < 860 ? 0.84 : 0.62 }, {
-      yPercent: 0, scaleX: 1, ease: 'none', transformOrigin: '50% 100%',
-      scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true },
-      onUpdate: function () { widen = gsap.getProperty(media, 'scaleX'); fit(); }
+    gsap.fromTo(split.words, { opacity: 0.13 }, {
+      opacity: 1, ease: 'none', stagger: 0.1,
+      scrollTrigger: { trigger: section, start: 'top 72%', end: 'top -55%', scrub: 0.5 }
     });
-    ScrollTrigger.create({
-      trigger: section, start: 'top bottom', end: 'bottom bottom',
-      onUpdate: function (self) { zoom = 1.18 - 0.18 * self.progress; fit(); }
+
+    // The mountain rises into place and settles from a slight zoom. Transforms only.
+    gsap.fromTo(media, { yPercent: 18 }, {
+      yPercent: 0, ease: 'none',
+      scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true }
     });
-    widen = gsap.getProperty(media, 'scaleX');
-    fit();
+    gsap.fromTo(img, { scale: 1.16 }, {
+      scale: 1, ease: 'none',
+      scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom bottom', scrub: true }
+    });
 
     // Clouds drift on their own (CSS); scrolling also slides each bank sideways at its own pace.
-    var travel = w.innerWidth < 860 ? 22 : 12;
+    var travel = 10;
     var run = { trigger: section, start: 'top bottom', end: 'bottom bottom', scrub: 0.8 };
     if (clouds.far) gsap.fromTo(clouds.far, { xPercent: travel * -0.6 }, { xPercent: travel * 0.6, ease: 'none', scrollTrigger: run });
-    if (clouds.near) gsap.fromTo(clouds.near, { xPercent: travel * 0.9, yPercent: 10 }, { xPercent: travel * -0.9, yPercent: -4, ease: 'none', scrollTrigger: run });
+    if (clouds.near) gsap.fromTo(clouds.near, { xPercent: travel * 0.9, yPercent: 8 }, { xPercent: travel * -0.9, yPercent: -4, ease: 'none', scrollTrigger: run });
     if (clouds.sky) gsap.fromTo(clouds.sky, { xPercent: travel * 0.5 }, { xPercent: travel * -0.5, ease: 'none', scrollTrigger: run });
   }
 

@@ -1115,11 +1115,11 @@ details[open] .plus::after { transform: rotate(0deg); }
    -------------------------------------------------------------------------- */
 
 .js-motion [data-fade] { opacity: 0; }
-.js-motion [data-lines] { visibility: hidden; }
-.js-motion [data-split] { visibility: hidden; }
+.js-motion [data-lines] { opacity: 0; }
+.js-motion [data-split] { opacity: 0; }
 .js-motion [data-reveal-hero] { opacity: 0; }
 .js-motion .hero__title .line > span,
-.js-motion .phero__title .line > span { visibility: hidden; }
+.js-motion .phero__title .line > span { opacity: 0; }
 
 /* --------------------------------------------------------------------------
    Responsive

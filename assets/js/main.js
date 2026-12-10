@@ -309,7 +309,7 @@
       onEnter: function () {
         var split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
         gsap.set(split.lines, { yPercent: 105 });
-        gsap.set(el, { visibility: 'visible' });
+        gsap.set(el, { opacity: 1 });
         gsap.to(split.lines, {
           yPercent: 0, duration: opts.duration || 1.3, ease: EASE, stagger: opts.stagger || 0.08,
           onComplete: function () { split.revert(); }
@@ -406,7 +406,7 @@
       else tl.set(wipe, { visibility: 'hidden' }, 1.15);
     }
 
-    gsap.set(lines, { yPercent: 105, visibility: 'visible' });
+    gsap.set(lines, { yPercent: 105, opacity: 1 });
     tl.fromTo(lines,
       { yPercent: 105, fontStretch: '74%', letterSpacing: '0.012em' },
       { yPercent: 0, fontStretch: '100%', letterSpacing: '-0.06em', duration: 1.7, ease: EASE, stagger: 0.11, clearProps: 'fontStretch,letterSpacing' },

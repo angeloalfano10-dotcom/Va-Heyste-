@@ -287,7 +287,9 @@ def way(i, w, p="./"):
     return f"""
         <article class="way" id="{w['id']}" aria-labelledby="{w['id']}-title" data-way>
           <figure class="way__fig" aria-hidden="true">
-            <span class="way__frame"><img src="{ph}-1200.webp" srcset="{ph}-700.webp 700w, {ph}-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 40vw" alt="" loading="lazy" decoding="async"></span>
+            <span class="way__frame">
+              <span class="way__pic"><img src="{ph}-1200.webp" srcset="{ph}-700.webp 700w, {ph}-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 40vw" alt="" loading="lazy" decoding="async"></span>
+            </span>
             <span class="glyph glyph--{w['glyph']}">{parts}</span>
           </figure>
           <div class="way__text">
@@ -317,7 +319,7 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
       </div>
 
       <div class="hero" data-hero>
-        <h1 class="hero__title" id="hero-title" aria-label="Partner in growth capital.">{lines(["Partner", "in growth", "capital<span class='dot' aria-hidden='true'></span>"])}</h1>
+        <h1 class="hero__title" id="hero-title" aria-label="Partner in growth capital.">{lines(["Partner", "in <span class='grow'>growth</span>", "capital<span class='dot' aria-hidden='true'></span>"])}</h1>
         <div class="hero__aside" data-reveal-hero>
           <p>Equity and debt financing of up to $100&nbsp;million for companies with significant intellectual property in North America and Europe.</p>
           {ulink("#approach", "How we invest")}

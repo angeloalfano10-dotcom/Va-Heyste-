@@ -569,6 +569,14 @@
           scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
         });
       });
+      // The word "growth" grows: its letters widen on the font's own width axis.
+      var grow = $('.grow', hero);
+      if (grow) {
+        gsap.fromTo(grow, { fontStretch: '100%' }, {
+          fontStretch: (mouse ? 125 : 112) + '%', ease: 'none', immediateRender: false,
+          scrollTrigger: { trigger: hero, start: 'top top', end: '70% top', scrub: true }
+        });
+      }
       gsap.fromTo($$('.hero__aside > *, .hero__scroll > *', hero), { opacity: 1, y: 0 }, {
         opacity: 0, y: -40, ease: 'none', immediateRender: false,
         scrollTrigger: { trigger: hero, start: 'top top', end: '55% top', scrub: true }
@@ -953,7 +961,7 @@
   function initWays() {
     $$('[data-way]').forEach(function (way) {
       var frame = $('.way__frame', way);
-      var img = $('img', frame);
+      var img = $$('.way__pic', frame);
       var parts = $$('.glyph i', way);
       var story = storyFor(way);
       gsap.set(frame, { clipPath: 'inset(50% 0% 50% 0%)' });

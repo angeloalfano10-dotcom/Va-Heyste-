@@ -653,14 +653,17 @@ html:not(.js-motion) .cloud, .no-motion .cloud { animation: none; }
   overflow: hidden;
   background: var(--mist-2);
 }
-.way__frame img {
+/* The photograph sits in a frame a little taller than itself, so it can drift with the scroll. */
+.way__pic {
   position: absolute;
   left: 0;
   top: -6%;
   width: 100%;
   height: 112%;
-  object-fit: cover;
+  display: block;
 }
+.way__pic img { width: 100%; height: 100%; object-fit: cover; }
+.hero__title .grow { display: inline-block; }
 .way__fig .glyph { width: 46%; z-index: 1; }
 .way__fig .glyph--together { width: 62%; }
 .way__text {

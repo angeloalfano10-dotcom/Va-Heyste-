@@ -764,7 +764,7 @@
       }
       sx.putImageData(im, 0, 0);
       var n = new Date();
-      if (live) live.textContent = 'Day and night, live · ' + pad(n.getUTCHours()) + ':' + pad(n.getUTCMinutes()) + ' UTC';
+      if (live) live.textContent = 'Shaded where it is night now, as of ' + pad(n.getUTCHours()) + ':' + pad(n.getUTCMinutes()) + ' UTC';
     }
     function prepare(j) {
       data = j;
@@ -852,6 +852,7 @@
     function play() {
       if (!data) { wanted = true; return; }
       if (!motion) { draw(1); return; }
+      gsap.to($$('.atlas__hub', fig), { opacity: 1, duration: 0.8, ease: 'power2.out', stagger: 0.15 });
       gsap.to(rev, { p: 1, duration: 2.6, ease: 'power2.out', onUpdate: function () { draw(rev.p); }, onComplete: fly });
     }
 

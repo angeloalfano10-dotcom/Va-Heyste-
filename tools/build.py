@@ -278,7 +278,6 @@ ways = [
         "text": "Operational, strategic and sustainability value add, to achieve shared success with our portfolio companies.",
     },
 ]
-GLYPH = {"equity": 3, "debt": 4, "together": 2}
 
 
 ATLAS = json.load(open(os.path.join(ROOT, "assets", "data", "atlantic.json")))
@@ -308,23 +307,15 @@ def atlas(p="./"):
 
 
 def way(i, w, p="./"):
-    parts = "<i></i>" * GLYPH[w["glyph"]]
     ph = f'{p}assets/images/photos/{w["photo"]}'
     return f"""
         <article class="way" id="{w['id']}" aria-labelledby="{w['id']}-title" data-way>
           <figure class="way__fig" aria-hidden="true">
-            <span class="way__frame">
-              <span class="way__pic"><img src="{ph}-1200.webp" srcset="{ph}-700.webp 700w, {ph}-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 40vw" alt="" loading="lazy" decoding="async"></span>
-            </span>
-            <span class="glyph glyph--{w['glyph']}">{parts}</span>
+            <span class="way__frame"><span class="way__pic"><img src="{ph}-1200.webp" srcset="{ph}-700.webp 700w, {ph}-1200.webp 1200w" sizes="(max-width: 860px) 86vw, 30vw" alt="" loading="lazy" decoding="async"></span></span>
           </figure>
-          <div class="way__text">
-            <p class="way__num" data-fade>0{i + 1}</p>
-            <h3 id="{w['id']}-title" data-split>{w['name']}</h3>
-            <p data-lines>{w['text']}</p>
-          </div>
+          <h3 id="{w['id']}-title">{w['name']}</h3>
+          <p>{w['text']}</p>
         </article>"""
-
 
 p = "./"
 HOME_TITLE = "MVolution Partners | Growth capital for the innovation economy"
@@ -336,7 +327,7 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
       <div class="opening__stage" aria-hidden="true">
         <div class="opening__view">
         <figure class="about__media" data-about-media>
-          <img src="assets/images/photos/mist-pale-1920.webp" srcset="assets/images/photos/mist-pale-1100.webp 1100w, assets/images/photos/mist-pale-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="" fetchpriority="high" decoding="async">
+          <img src="assets/images/photos/peak-pale-1920.webp" srcset="assets/images/photos/peak-pale-1100.webp 1100w, assets/images/photos/peak-pale-1920.webp 1920w" sizes="100vw" width="1920" height="1511" alt="" fetchpriority="high" decoding="async">
         </figure>
         </div>
       </div>
@@ -351,7 +342,6 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
       </div>
 
       <div class="about" id="about" aria-labelledby="about-title">
-        <p class="kicker" data-about-kicker>About MVolution</p>
         <h2 class="statement" id="about-title" data-words>Growth capital solutions for companies with significant intellectual property assets.</h2>
       </div>
     </section>
@@ -371,7 +361,6 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
 
     <section class="approach" id="approach" aria-labelledby="approach-title">
       <div class="intro">
-        <p class="kicker" data-fade>How we invest</p>
         <h2 class="statement statement--md" id="approach-title" data-split>Equity and debt investments of up to $100&nbsp;million in North America and Europe.</h2>
       </div>
       <div class="ways">{"".join(way(i, w) for i, w in enumerate(ways))}
@@ -380,7 +369,6 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
 
     <section class="founders" id="founders" aria-labelledby="founders-title">
       <div class="intro">
-        <p class="kicker">Founding partners</p>
         <h2 class="statement statement--md" id="founders-title" data-split>Two founders with decades in principal investing, capital markets and M&amp;A.</h2>
       </div>
       <div class="founders__grid">
@@ -410,7 +398,6 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
     <section class="close" id="contact" aria-labelledby="close-title">
       <h2 class="statement" id="close-title" data-split>We look forward to hearing from you.</h2>
       <span data-fade>{btn("contact/", "Contact a founding partner")}</span>
-      <div class="strip" aria-hidden="true" data-strip><div class="strip__track"><figure class="strip__item"><img class="" src="assets/images/photos/peak-700.webp" srcset="assets/images/photos/peak-700.webp 700w, assets/images/photos/peak-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure><figure class="strip__item"><img class="" src="assets/images/photos/lake-700.webp" srcset="assets/images/photos/lake-700.webp 700w, assets/images/photos/lake-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure><figure class="strip__item"><img class="" src="assets/images/photos/leaves-700.webp" srcset="assets/images/photos/leaves-700.webp 700w, assets/images/photos/leaves-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure><figure class="strip__item"><img class="" src="assets/images/photos/face-700.webp" srcset="assets/images/photos/face-700.webp 700w, assets/images/photos/face-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure></div></div>
 {atlas()}
     </section>
   </main>

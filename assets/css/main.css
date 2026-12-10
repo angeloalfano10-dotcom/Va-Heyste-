@@ -640,7 +640,16 @@ html:not(.js-motion) .cloud, .no-motion .cloud { animation: none; }
   visibility: hidden;
 }
 .cp:first-child { visibility: visible; }
-.cp img { width: 100%; height: 100%; object-fit: cover; }
+.cp img {
+  position: absolute;
+  left: 0;
+  top: -4%;
+  width: 100%;
+  height: 108%;
+  object-fit: cover;
+  backface-visibility: hidden;
+}
+.cp { transform: translateZ(0); }
 
 .chapters__shapes {
   position: absolute;
@@ -804,7 +813,7 @@ html:not(.js-motion) .cloud, .no-motion .cloud { animation: none; }
    Footer
    -------------------------------------------------------------------------- */
 
-.ftr { border-top: 1px solid var(--rule); background: var(--white); }
+.ftr { border-top: 1px solid var(--rule); background: var(--white); padding-bottom: env(safe-area-inset-bottom); }
 .ftr__inner {
   display: flex;
   flex-wrap: wrap;
@@ -1287,4 +1296,17 @@ html { -webkit-tap-highlight-color: transparent; }
   .stat:hover { border-color: var(--ink); background: var(--mist); z-index: 1; }
   .strip__item img { transition: transform 1.2s var(--ease); }
   .strip__item:hover img { transform: scale(1.06); }
+}
+
+/* --------------------------------------------------------------------------
+   Phones: a stage that holds still while the browser bar slides
+   -------------------------------------------------------------------------- */
+
+@media (hover: none) {
+  /* svh does not change as the browser bar moves, so nothing inside reflows mid-scroll.
+     The section behind it is the same mist, so a strip of it showing is invisible. */
+  .chapters__stage { height: 100svh; }
+  /* The sweeping slab reads as a stray rectangle on a small screen. The photograph wipe,
+     the words and the shapes carry the change instead. */
+  .chapters__band { display: none; }
 }

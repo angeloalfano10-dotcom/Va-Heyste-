@@ -589,6 +589,8 @@
     var photoBox = $('.chapters__photos', root);
     var frames = $$('.cp', photoBox);
     var pics = frames.map(function (f) { return $('img', f); });
+    // Decode every photograph now, so a chapter change never waits on a picture.
+    pics.forEach(function (im) { if (im.decode) im.decode().catch(function () {}); });
     var group = $('.chapters__shapes', root);
     var shapes = $$('i', group);
     var n = panels.length;

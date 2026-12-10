@@ -231,9 +231,9 @@ home = head(p, "MVolution Partners | Growth capital for companies built on IP",
           <div class="chapters__art" aria-hidden="true">
             <div class="chapters__ghosts">{ghosts}</div>
             <div class="chapters__photos">
-            <figure class="cp"><img src="assets/images/photos/fern-1200.webp" srcset="assets/images/photos/fern-700.webp 700w, assets/images/photos/fern-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="lazy" decoding="async"></figure>
-            <figure class="cp"><img src="assets/images/photos/strata-1200.webp" srcset="assets/images/photos/strata-700.webp 700w, assets/images/photos/strata-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="lazy" decoding="async"></figure>
-            <figure class="cp"><img src="assets/images/photos/river-1200.webp" srcset="assets/images/photos/river-700.webp 700w, assets/images/photos/river-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="cp"><img src="assets/images/photos/fern-1200.webp" srcset="assets/images/photos/fern-700.webp 700w, assets/images/photos/fern-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="eager" decoding="async"></figure>
+            <figure class="cp"><img src="assets/images/photos/strata-1200.webp" srcset="assets/images/photos/strata-700.webp 700w, assets/images/photos/strata-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="eager" decoding="async"></figure>
+            <figure class="cp"><img src="assets/images/photos/river-1200.webp" srcset="assets/images/photos/river-700.webp 700w, assets/images/photos/river-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="eager" decoding="async"></figure>
             </div>
             <div class="chapters__shapes"><i></i><i></i><i></i><i></i></div>
           </div>

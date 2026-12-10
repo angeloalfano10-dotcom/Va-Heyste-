@@ -22,7 +22,7 @@
       try { s = w.sessionStorage; } catch (e) {}
       if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       h.className = 'js-motion';
-      if (s && s.getItem('mv-leaving')) h.classList.add('is-arriving');
+      if (s && (s.getItem('mv-leaving') || (!s.getItem('mv-seen') && !w.location.hash))) h.classList.add('is-arriving');
       w.setTimeout(function () {
         if (!w.MV_READY) h.className = 'no-motion';
       }, 4000);
@@ -54,14 +54,15 @@
         <span class="hdr__menu-label">Menu</span><span class="burger" aria-hidden="true"><i></i><i></i></span>
       </button>
     </div>
+    <span class="hdr__progress" aria-hidden="true"></span>
   </header>
 
   <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" inert>
     <nav class="menu__links" aria-label="Site">
-      <a href="../">Home</a>
-      <a href="../investment-approach/">Investment approach</a>
-      <a href="../#founders">Founders</a>
-      <a href="../contact/">Contact</a>
+      <a href="../"><span>Home</span></a>
+      <a href="../investment-approach/"><span>Investment approach</span></a>
+      <a href="../#founders"><span>Founders</span></a>
+      <a href="../contact/"><span>Contact</span></a>
     </nav>
     <div class="menu__foot">
       <p>North America<br><a href="mailto:mike@mvolutionpartners.com">mike@mvolutionpartners.com</a></p>
@@ -89,13 +90,13 @@
       <div class="reading__body">
         <section class="chapter" id="investment-fit" aria-labelledby="fit-title">
           <h2 id="fit-title" data-split>Where intellectual property drives the business</h2>
-          <p data-fade>We focus on businesses with significant intellectual property assets. To understand an opportunity, we look at how the company uses those assets and how the financing would support the next stage of growth.</p>
-          <p data-fade>A useful introduction explains what the company sells, the role of its IP, and what management plans to do with new capital. It helps to describe the milestones the business is working toward and what it needs to reach them.</p>
+          <p data-lines>We focus on businesses with significant intellectual property assets. To understand an opportunity, we look at how the company uses those assets and how the financing would support the next stage of growth.</p>
+          <p data-lines>A useful introduction explains what the company sells, the role of its IP, and what management plans to do with new capital. It helps to describe the milestones the business is working toward and what it needs to reach them.</p>
         </section>
 
         <section class="chapter" id="financing" aria-labelledby="financing-title">
           <h2 id="financing-title" data-split>Two ways to fund growth</h2>
-          <p data-fade>Both structures can fund growth, but they affect ownership and cash flow differently. We consider the use of proceeds, existing financing, and how the business expects to fund its plans over time.</p>
+          <p data-lines>Both structures can fund growth, but they affect ownership and cash flow differently. We consider the use of proceeds, existing financing, and how the business expects to fund its plans over time.</p>
           <div class="compare">
             <figure class="compare__item" data-fade>
               <div class="compare__fig" data-glyph><div class="glyph glyph--equity"><i></i><i></i><i></i></div></div>
@@ -111,9 +112,9 @@
         <section class="chapter" id="working-together" aria-labelledby="together-title">
           <h2 id="together-title" data-split>More than financing</h2>
           <div class="chapter__fig compare__fig" data-glyph><div class="glyph glyph--together"><i></i><i></i></div></div>
-          <p data-fade>We work with portfolio companies on operations, strategy, and sustainability. The priorities depend on the business. For one management team, the discussion might center on operating performance. For another, it might be pricing or sales execution.</p>
-          <p data-fade>Mike brings experience in secured financing and intellectual property monetization from Morgan Stanley and in healthcare growth capital from CRG. Vincent has worked on portfolio operations at HgCapital, including pricing, sales initiatives, and operational efficiency.</p>
-          <p data-fade>Both founding partners hold the CFA Institute Certificate in ESG Investing. Sustainability is part of the work alongside commercial and operating priorities.</p>
+          <p data-lines>We work with portfolio companies on operations, strategy, and sustainability. The priorities depend on the business. For one management team, the discussion might center on operating performance. For another, it might be pricing or sales execution.</p>
+          <p data-lines>Mike brings experience in secured financing and intellectual property monetization from Morgan Stanley and in healthcare growth capital from CRG. Vincent has worked on portfolio operations at HgCapital, including pricing, sales initiatives, and operational efficiency.</p>
+          <p data-lines>Both founding partners hold the CFA Institute Certificate in ESG Investing. Sustainability is part of the work alongside commercial and operating priorities.</p>
           <span data-fade><a class="ulink" href="../#founders">Meet the founding partners</a></span>
         </section>
 

@@ -22,7 +22,7 @@
       try { s = w.sessionStorage; } catch (e) {}
       if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       h.className = 'js-motion';
-      if (s && s.getItem('mv-leaving')) h.classList.add('is-arriving');
+      if (s && (s.getItem('mv-leaving') || (!s.getItem('mv-seen') && !w.location.hash))) h.classList.add('is-arriving');
       w.setTimeout(function () {
         if (!w.MV_READY) h.className = 'no-motion';
       }, 4000);
@@ -54,14 +54,15 @@
         <span class="hdr__menu-label">Menu</span><span class="burger" aria-hidden="true"><i></i><i></i></span>
       </button>
     </div>
+    <span class="hdr__progress" aria-hidden="true"></span>
   </header>
 
   <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" inert>
     <nav class="menu__links" aria-label="Site">
-      <a href="../">Home</a>
-      <a href="../investment-approach/">Investment approach</a>
-      <a href="../#founders">Founders</a>
-      <a href="../contact/">Contact</a>
+      <a href="../"><span>Home</span></a>
+      <a href="../investment-approach/"><span>Investment approach</span></a>
+      <a href="../#founders"><span>Founders</span></a>
+      <a href="../contact/"><span>Contact</span></a>
     </nav>
     <div class="menu__foot">
       <p>North America<br><a href="mailto:mike@mvolutionpartners.com">mike@mvolutionpartners.com</a></p>
@@ -72,7 +73,7 @@
   <main id="main" tabindex="-1">
     <section class="profile" aria-labelledby="page-title" data-hero>
       <h1 class="phero__title" id="page-title"><span class="line"><span>Vincent</span></span><span class="line"><span>Van Heyste</span></span></h1>
-      <div class="profile__photo" data-reveal-hero><img src="../assets/images/vincent-800.webp" width="800" height="800" alt="Portrait of Vincent Van Heyste" fetchpriority="high"></div>
+      <div class="profile__photo" data-reveal-hero><span class="pcircle"><img class="pcircle__off" src="../assets/images/vincent-mist-1000.webp" srcset="../assets/images/vincent-mist-520.webp 520w, ../assets/images/vincent-mist-1000.webp 1000w" sizes="(max-width: 860px) 86vw, 34vw" width="1000" height="1000" alt="Portrait of Vincent Van Heyste" fetchpriority="high"><img class="pcircle__on" src="../assets/images/vincent-cyan-1000.webp" srcset="../assets/images/vincent-cyan-520.webp 520w, ../assets/images/vincent-cyan-1000.webp 1000w" sizes="(max-width: 860px) 86vw, 34vw" width="1000" height="1000" alt="" fetchpriority="high"></span></div>
       <div class="profile__meta" data-reveal-hero>
         <p>Founding partner, Europe</p>
         <p><a class="ulink" href="mailto:vincent@mvolutionpartners.com">vincent@mvolutionpartners.com</a></p>
@@ -89,15 +90,15 @@
       <div class="reading__body">
         <section class="chapter" id="experience" aria-labelledby="experience-title">
           <h2 id="experience-title" data-split>Experience</h2>
-          <div class="figures"><article class="stat" data-stat><p class="stat__num">$1.5bn+</p><p class="stat__label">Principal investments managed</p></article><article class="stat" data-stat><p class="stat__num">$10bn+</p><p class="stat__label">M&amp;A and capital markets transactions</p></article><article class="stat" data-stat><p class="stat__num">25</p><p class="stat__label">Portfolio companies overseen at HgCapital</p></article></div><ol class="timeline"><li data-fade><span>1998&ndash;2012</span><div><strong>Morgan Stanley, managing director</strong><p>European M&amp;A in London and New York, Principal Investments and Enterprise Risk Management.</p></div></li><li data-fade><span>2012&ndash;2014</span><div><strong>HgCapital, COO of the portfolio team</strong><p>Led a team of seven overseeing 25 portfolio companies with &pound;2.5 billion in total sales.</p></div></li><li data-fade><span>Before MVolution</span><div><strong>Seychelles</strong><p>Family businesses in airline catering and property development, and three years as a non-executive director of Nouvobanq.</p></div></li></ol><p data-fade>Vincent has 24 years of experience in finance as an investor, board member, and advisor in Europe and the US. He has managed more than $1.5 billion of principal investments and been responsible for over $10 billion of combined M&amp;A and capital markets transactions.</p><p data-fade>Vincent spent 14 years at Morgan Stanley in London and New York, starting in 1998 and most recently serving as a Managing Director in European M&amp;A. He spent over three years investing a $1.5 billion illiquid portfolio in Morgan Stanley Principal Investments and was part of Enterprise Risk Management.</p><p data-fade>From 2012 to 2014, Vincent was COO of the portfolio team at HgCapital, a European software-focused mid-market private equity firm, leading a team of seven overseeing 25 portfolio companies with &pound;2.5 billion in total sales.</p><p data-fade>Before founding MVolution, Vincent managed family businesses in airline catering and property development in Seychelles. He also spent three years as a non-executive director and member of the risk and credit committee of Nouvobanq, the largest bank in Seychelles.</p>
+          <div class="figures"><article class="stat" data-stat><p class="stat__num" data-roll>$1.5bn+</p><p class="stat__label">Principal investments managed</p></article><article class="stat" data-stat><p class="stat__num" data-roll>$10bn+</p><p class="stat__label">M&amp;A and capital markets transactions</p></article><article class="stat" data-stat><p class="stat__num" data-roll>25</p><p class="stat__label">Portfolio companies overseen at HgCapital</p></article></div><ol class="timeline"><li data-fade><span>1998&ndash;2012</span><div><strong>Morgan Stanley, managing director</strong><p>European M&amp;A in London and New York, Principal Investments and Enterprise Risk Management.</p></div></li><li data-fade><span>2012&ndash;2014</span><div><strong>HgCapital, COO of the portfolio team</strong><p>Led a team of seven overseeing 25 portfolio companies with &pound;2.5 billion in total sales.</p></div></li><li data-fade><span>Before MVolution</span><div><strong>Seychelles</strong><p>Family businesses in airline catering and property development, and three years as a non-executive director of Nouvobanq.</p></div></li></ol><p data-lines>Vincent has 24 years of experience in finance as an investor, board member, and advisor in Europe and the US. He has managed more than $1.5 billion of principal investments and been responsible for over $10 billion of combined M&amp;A and capital markets transactions.</p><p data-lines>Vincent spent 14 years at Morgan Stanley in London and New York, starting in 1998 and most recently serving as a Managing Director in European M&amp;A. He spent over three years investing a $1.5 billion illiquid portfolio in Morgan Stanley Principal Investments and was part of Enterprise Risk Management.</p><p data-lines>From 2012 to 2014, Vincent was COO of the portfolio team at HgCapital, a European software-focused mid-market private equity firm, leading a team of seven overseeing 25 portfolio companies with &pound;2.5 billion in total sales.</p><p data-lines>Before founding MVolution, Vincent managed family businesses in airline catering and property development in Seychelles. He also spent three years as a non-executive director and member of the risk and credit committee of Nouvobanq, the largest bank in Seychelles.</p>
         </section>
         <section class="chapter" id="education" aria-labelledby="education-title">
           <h2 id="education-title" data-split>Education</h2>
-          <p data-fade>Vincent earned an MSc in International Accounting and Finance from the London School of Economics in 1998, and graduated cum laude as Commercieel Ingenieur from KU Leuven in 1997. He holds the CFA Institute Certificate in ESG Investing.</p>
+          <p data-lines>Vincent earned an MSc in International Accounting and Finance from the London School of Economics in 1998, and graduated cum laude as Commercieel Ingenieur from KU Leuven in 1997. He holds the CFA Institute Certificate in ESG Investing.</p>
         </section>
         <section class="chapter" id="interests" aria-labelledby="interests-title">
           <h2 id="interests-title" data-split>Interests</h2>
-          <p data-fade>Vincent grew up in Belgium and moved to London in 1997, where he met his wife Georgia. They have two children. He is a keen skier and keeps fit with running, cycling, and water skiing.</p>
+          <p data-lines>Vincent grew up in Belgium and moved to London in 1997, where he met his wife Georgia. They have two children. He is a keen skier and keeps fit with running, cycling, and water skiing.</p>
         </section>
         <a class="credential" href="https://www.cfainstitute.org/programs/sustainable-investing-certificate" rel="noopener" data-fade>
           <img src="../assets/images/esg.webp" width="228" height="228" alt="" loading="lazy" decoding="async">
@@ -109,7 +110,7 @@
     <a class="next" href="../mike-weinmann/">
       <span class="next__label">Other founding partner</span>
       <span class="next__name">Mike Weinmann</span>
-      <img src="../assets/images/mike-480.webp" width="480" height="480" alt="" loading="lazy" decoding="async">
+      <span class="pcircle next__photo"><img class="pcircle__off" src="../assets/images/mike-mist-1000.webp" srcset="../assets/images/mike-mist-520.webp 520w, ../assets/images/mike-mist-1000.webp 1000w" sizes="(max-width: 860px) 30vw, 160px" width="1000" height="1000" alt="" loading="lazy" decoding="async"><img class="pcircle__on" src="../assets/images/mike-cyan-1000.webp" srcset="../assets/images/mike-cyan-520.webp 520w, ../assets/images/mike-cyan-1000.webp 1000w" sizes="(max-width: 860px) 30vw, 160px" width="1000" height="1000" alt="" loading="lazy" decoding="async"></span>
     </a>
   </main>
 

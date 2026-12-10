@@ -513,11 +513,13 @@ h1, h2, h3 { font-weight: 400; }
    Chapters: pinned stage
    -------------------------------------------------------------------------- */
 
-.chapters { position: relative; height: 400vh; }
+.chapters { position: relative; height: 400vh; background: var(--mist); }
 .chapters__stage {
   position: sticky;
   top: 0;
+  height: 100vh;
   height: 100svh;
+  height: 100dvh; /* follows the browser bar on phones, so the stage never leaves a gap */
   overflow: hidden;
   background: var(--mist);
   isolation: isolate;
@@ -546,10 +548,23 @@ h1, h2, h3 { font-weight: 400; }
   color: var(--slate);
   transition: color 0.4s var(--ease);
 }
+.chapters__tabs button { position: relative; }
 .chapters__tabs button:hover,
 .chapters__tabs button[aria-current="true"] { color: var(--ink); }
+.chapters__tabs button i {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  height: 1px;
+  background: var(--cyan);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+  pointer-events: none;
+}
 
-.chapters__ghosts { position: absolute; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: multiply; }
+.chapters__art { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.chapters__ghosts { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .ghost {
   position: absolute;
   left: 50%;
@@ -575,18 +590,18 @@ h1, h2, h3 { font-weight: 400; }
   width: var(--pw);
   aspect-ratio: 4 / 5;
   margin: calc(var(--pw) * -0.625) auto 0;
-  overflow: hidden;
   background: var(--mist-2);
 }
-.chapters__photos img {
+/* Each photograph is its own clipped frame, so the picture can scale inside it. */
+.cp {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  margin: 0;
+  overflow: hidden;
   visibility: hidden;
 }
-.chapters__photos img.is-current { visibility: visible; }
+.cp:first-child { visibility: visible; }
+.cp img { width: 100%; height: 100%; object-fit: cover; }
 
 .chapters__shapes {
   position: absolute;
@@ -601,8 +616,14 @@ h1, h2, h3 { font-weight: 400; }
   position: absolute;
   left: 0;
   top: 0;
-  background: var(--cyan);
-  mix-blend-mode: multiply;
+  background: rgba(54, 197, 242, 0.9);
+}
+/* Blending the shapes into the photographs is a desktop refinement: it is costly
+   and flickers on phones, so touch screens get flat colour instead. */
+@media (hover: hover) and (pointer: fine) {
+  .chapters__ghosts { z-index: 3; mix-blend-mode: multiply; }
+  .chapters__shapes i { background: var(--cyan); mix-blend-mode: multiply; }
+  .glyph i { mix-blend-mode: multiply; }
 }
 
 .panel { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
@@ -640,9 +661,7 @@ h1, h2, h3 { font-weight: 400; }
 }
 .no-motion .chapters__band,
 .no-motion .chapters__tabs,
-.no-motion .chapters__ghosts,
-.no-motion .chapters__shapes,
-.no-motion .chapters__photos { display: none; }
+.no-motion .chapters__art { display: none; }
 .no-motion .panel { position: static; pointer-events: auto; }
 .no-motion .panel__text,
 .no-motion .panel__specs { position: static; width: auto; text-align: left; }
@@ -662,25 +681,35 @@ h1, h2, h3 { font-weight: 400; }
 .person { display: grid; gap: 24px; align-content: start; }
 .person:first-child { grid-column: 2 / span 5; }
 .person:last-child { grid-column: 7 / span 5; margin-top: clamp(60px, 14vh, 160px); }
-.person__photo {
-  aspect-ratio: 4 / 5;
-  background: var(--white);
-  border: 1px solid var(--rule);
+.person__photo { width: min(100%, 480px); }
+
+/* Founders are circles, like the logo: soft grey at rest, navy and cyan when chosen. */
+.pcircle {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
   overflow: hidden;
-  display: grid;
-  place-items: end center;
+  background: var(--mist-2);
+  isolation: isolate;
 }
-/* The portraits are shot on white: on a white card the circle disappears and
-   each founder rises from the bottom edge. */
-.person__photo img {
-  width: 96%;
-  margin-bottom: -16%;
-  filter: grayscale(1) contrast(1.06);
-  transform-origin: 50% 100%;
-  transition: filter 0.8s var(--ease), transform 1.2s var(--ease);
+.pcircle img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
-.person:hover .person__photo img,
-.person:focus-visible .person__photo img { filter: grayscale(0); transform: scale(1.03); }
+.pcircle__on { opacity: 0; transition: opacity 0.8s var(--ease); }
+.is-on .pcircle__on { opacity: 1; }
+@media (hover: hover) {
+  .person:hover .pcircle__on,
+  .person:focus-visible .pcircle__on,
+  .region:hover .pcircle__on,
+  .next:hover .pcircle__on,
+  .profile__photo:hover .pcircle__on { opacity: 1; }
+}
 .person__text { display: grid; gap: 12px; justify-items: start; }
 .person__text h3 { font-size: var(--t-h3); letter-spacing: -0.03em; line-height: 1.1; }
 .person__text p { color: var(--slate); max-width: 46ch; }
@@ -766,7 +795,7 @@ h1, h2, h3 { font-weight: 400; }
 }
 .phero__title {
   grid-column: 2 / -1;
-  font-size: clamp(4rem, 10.5vw, 12rem);
+  font-size: clamp(3.1rem, 10.5vw, 12rem);
   font-weight: 400;
   line-height: 0.86;
   letter-spacing: -0.06em;
@@ -821,7 +850,7 @@ h1, h2, h3 { font-weight: 400; }
 
 /* Small versions of the homepage shapes. */
 .glyph { position: relative; width: 44%; aspect-ratio: 1; }
-.glyph i { position: absolute; background: var(--cyan); mix-blend-mode: multiply; }
+.glyph i { position: absolute; background: var(--cyan); }
 .glyph--equity i:nth-child(1) { left: 0; top: 0; width: 50%; height: 100%; border-radius: 999px 0 0 999px; }
 .glyph--equity i:nth-child(2) { left: 56%; top: -6%; width: 50%; height: 50%; border-radius: 0 999px 0 0; }
 .glyph--equity i:nth-child(3) { left: 50%; top: 50%; width: 50%; height: 50%; border-radius: 0 0 999px 0; }
@@ -886,8 +915,7 @@ details[open] .plus::after { transform: rotate(0deg); }
   border-bottom: 1px solid var(--rule);
   scroll-margin-top: calc(var(--hdr) + 24px);
 }
-.region img { width: 120px; border-radius: 50%; filter: grayscale(1); transition: filter 0.8s var(--ease); }
-.region:hover img { filter: none; }
+.region__photo { width: 120px; }
 .region__text h2 { font-size: var(--t-h3); letter-spacing: -0.03em; line-height: 1.1; }
 .region__text p { color: var(--slate); margin-top: 6px; }
 .region__actions { display: grid; gap: 14px; justify-items: start; }
@@ -937,17 +965,11 @@ details[open] .plus::after { transform: rotate(0deg); }
 }
 .profile .phero__title { grid-column: 2 / span 7; font-size: clamp(3.4rem, 8.2vw, 9.4rem); }
 .profile__photo {
-  grid-column: 9 / span 3;
+  grid-column: 9 / span 4;
   grid-row: 1 / span 2;
   align-self: center;
-  aspect-ratio: 4 / 5;
-  background: var(--white);
-  border: 1px solid var(--rule);
-  overflow: hidden;
-  display: grid;
-  place-items: end center;
+  width: 100%;
 }
-.profile__photo img { width: 96%; margin-bottom: -16%; }
 .profile__meta {
   grid-column: 2 / span 7;
   display: flex;
@@ -985,22 +1007,115 @@ details[open] .plus::after { transform: rotate(0deg); }
   letter-spacing: -0.055em;
   transition: transform 0.9s var(--ease);
 }
-.next img {
+.next__photo {
   grid-row: 1 / span 2;
   grid-column: 2;
-  width: clamp(90px, 11vw, 160px);
-  border-radius: 50%;
-  filter: grayscale(1);
-  transition: filter 0.8s var(--ease);
+  width: clamp(84px, 11vw, 160px);
 }
 .next:hover .next__name { transform: translateX(1vw); }
-.next:hover img { filter: none; }
+
+/* --------------------------------------------------------------------------
+   Detail layer
+   -------------------------------------------------------------------------- */
+
+/* Progress along the foot of the header. */
+.hdr__progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: var(--cyan);
+  transform-origin: left;
+  transform: scaleX(var(--prog, 0));
+  pointer-events: none;
+}
+
+/* A label that rolls up to reveal a second copy on hover. */
+.roll { display: block; position: relative; overflow: hidden; }
+.roll__in { display: block; transition: transform 0.7s var(--ease); }
+.roll__in::after { content: attr(data-text); position: absolute; left: 0; top: 100%; }
+@media (hover: hover) {
+  a:hover .roll__in,
+  a:focus-visible .roll__in,
+  button:hover .roll__in { transform: translateY(-100%); }
+}
+
+/* The quiet cue under the first screen. */
+.hero__scroll { display: flex; align-items: center; gap: 14px; }
+.cue { position: relative; width: 1px; height: 44px; background: var(--rule); overflow: hidden; flex: none; }
+.cue::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform: translateY(-100%);
+  animation: cue 2.6s var(--ease-io) infinite;
+}
+@keyframes cue {
+  0% { transform: translateY(-100%); }
+  55% { transform: translateY(0); }
+  100% { transform: translateY(100%); }
+}
+
+/* Figures roll like an odometer. The hidden copy holds the width and the baseline. */
+.rd { position: relative; display: inline-block; clip-path: inset(0 -0.12em); }
+.rd__ph { visibility: hidden; font-style: normal; }
+.rd__stack { position: absolute; left: 0; top: 0; display: block; }
+.rd__stack i { display: block; font-style: normal; }
+
+/* Divider lines draw themselves across as their row arrives. The line is a background
+   so its length can be animated; without motion it is the ordinary border. */
+.js-motion .timeline li,
+.js-motion .faq details,
+.js-motion .include__list > div,
+.js-motion .region {
+  border-bottom-color: transparent;
+  background: linear-gradient(var(--rule), var(--rule)) no-repeat 0 100% / var(--rw, 0%) 1px;
+  background-origin: border-box;
+}
+.motion-fallback .timeline li,
+.motion-fallback .faq details,
+.motion-fallback .include__list > div,
+.motion-fallback .region { border-bottom-color: var(--rule); background: none; }
+
+/* Text for screen readers only (the rolling figures keep their real number here). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* If a motion module ever fails, nothing stays hidden. */
+.motion-fallback [data-fade],
+.motion-fallback [data-lines],
+.motion-fallback [data-split],
+.motion-fallback [data-reveal-hero],
+.motion-fallback .hero__title .line > span,
+.motion-fallback .phero__title .line > span {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}
+
+/* Menu: the page is drawn down, then the links rise out of their masks. */
+.menu__links a { display: block; overflow: hidden; }
+.menu__links a > span { display: block; }
+.menu { overscroll-behavior: contain; }
+.menu-open, .menu-open body { overflow: hidden; }
 
 /* --------------------------------------------------------------------------
    Motion starting states (only when motion is on)
    -------------------------------------------------------------------------- */
 
 .js-motion [data-fade] { opacity: 0; }
+.js-motion [data-lines] { visibility: hidden; }
 .js-motion [data-split] { visibility: hidden; }
 .js-motion [data-reveal-hero] { opacity: 0; }
 .js-motion .hero__title .line > span,
@@ -1042,13 +1157,30 @@ details[open] .plus::after { transform: rotate(0deg); }
   .stat__num { font-size: clamp(2.3rem, 11vw, 3.4rem); }
   .stat__label { font-size: 13.5px; }
 
-  .chapters__tabs { display: flex; flex-wrap: wrap; gap: 6px 18px; right: var(--gutter); top: calc(var(--hdr) + 20px); }
-  .ghost { top: 34%; font-size: clamp(3.4rem, 17vw, 6rem); }
-  .chapters__shapes { top: 34%; }
-  .chapters__photos { --pw: 56vw; top: 34%; }
-  .panel__text { width: auto; right: var(--gutter); bottom: 150px; gap: 10px; }
-  .panel__text p { font-size: 15px; }
-  .panel__specs { left: var(--gutter); grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: left; bottom: 28px; }
+  /* The chapter stage becomes a column that adapts to the height it is given:
+     tabs, then the picture (whatever room is left), then the words. Nothing overlaps. */
+  .chapters__stage {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    padding: calc(var(--hdr) + 14px) var(--gutter) max(20px, env(safe-area-inset-bottom));
+  }
+  .chapters__tabs { position: static; grid-row: 1; display: flex; flex-wrap: wrap; gap: 0 14px; }
+  .chapters__art {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    min-height: 0;
+    margin: 0 calc(var(--gutter) * -1);
+    container-type: size;
+  }
+  .chapters__photos { --pw: min(56vw, 34svh); top: 50%; }
+  @supports (width: 1cqw) { .chapters__photos { --pw: min(62cqw, 64cqh); } }
+  .ghost { top: 50%; font-size: clamp(3.4rem, 17vw, 6rem); }
+  .chapters__shapes { top: 50%; }
+  .panel { position: relative; inset: auto; grid-row: 3; grid-column: 1; display: grid; gap: 14px; padding-top: 10px; }
+  .panel__text { position: static; width: auto; gap: 8px; }
+  .panel__text p { font-size: 15px; line-height: 1.45; }
+  .panel__specs { position: static; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: left; }
   .panel__specs dd { font-size: 13.5px; }
   .panel__specs dt { font-size: 12px; }
 
@@ -1057,21 +1189,31 @@ details[open] .plus::after { transform: rotate(0deg); }
 
   .phero { min-height: 70svh; }
   .phero__title, .profile .phero__title { grid-column: 1 / -1; }
+  .phero__title .line:nth-child(2) { padding-left: 0.3em; }
+  .profile .phero__title { font-size: clamp(3.1rem, 15vw, 9.4rem); }
   .phero__aside { grid-column: 1 / -1; }
   .reading { display: block; }
   .toc { display: none; }
   .compare { grid-template-columns: 1fr; }
   .region { grid-template-columns: 72px 1fr; gap: 20px; }
-  .region img { width: 72px; }
+  .region__photo { width: 72px; }
   .region__actions { grid-column: 1 / -1; }
   .include { display: block; }
   .include__head { margin-bottom: 40px; }
-  .profile__photo { grid-column: 1 / span 8; grid-row: auto; }
-  .profile__meta { grid-column: 1 / -1; }
+  .profile { row-gap: 28px; }
+  .profile .phero__title { grid-row: 1; }
+  .profile__meta { grid-column: 1 / -1; grid-row: 2; }
+  .profile__photo { grid-column: 1 / -1; grid-row: 3; width: min(100%, 420px); justify-self: start; }
   .figures { grid-template-columns: 1fr; }
   .timeline li { grid-template-columns: 1fr; gap: 4px; }
-  .next { grid-template-columns: 1fr; }
-  .next img { display: none; }
+  .next { grid-template-columns: 1fr auto; }
+  .next__photo { width: 72px; }
+}
+
+@media (max-width: 860px) {
+  .no-motion .chapters__stage { display: block; padding: 48px var(--gutter); }
+  .no-motion .panel { display: block; margin-bottom: 40px; }
+  .no-motion .panel__specs { margin-top: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

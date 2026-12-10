@@ -22,7 +22,7 @@
       try { s = w.sessionStorage; } catch (e) {}
       if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       h.className = 'js-motion';
-      if (s && s.getItem('mv-leaving')) h.classList.add('is-arriving');
+      if (s && (s.getItem('mv-leaving') || (!s.getItem('mv-seen') && !w.location.hash))) h.classList.add('is-arriving');
       w.setTimeout(function () {
         if (!w.MV_READY) h.className = 'no-motion';
       }, 4000);
@@ -54,14 +54,15 @@
         <span class="hdr__menu-label">Menu</span><span class="burger" aria-hidden="true"><i></i><i></i></span>
       </button>
     </div>
+    <span class="hdr__progress" aria-hidden="true"></span>
   </header>
 
   <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" inert>
     <nav class="menu__links" aria-label="Site">
-      <a href="../">Home</a>
-      <a href="../investment-approach/">Investment approach</a>
-      <a href="../#founders">Founders</a>
-      <a href="../contact/">Contact</a>
+      <a href="../"><span>Home</span></a>
+      <a href="../investment-approach/"><span>Investment approach</span></a>
+      <a href="../#founders"><span>Founders</span></a>
+      <a href="../contact/"><span>Contact</span></a>
     </nav>
     <div class="menu__foot">
       <p>North America<br><a href="mailto:mike@mvolutionpartners.com">mike@mvolutionpartners.com</a></p>
@@ -80,7 +81,7 @@
 
     <section class="regions" aria-label="Regional contacts">
         <article class="region" id="north-america" data-fade>
-          <img src="../assets/images/mike-480.webp" width="480" height="480" alt="Mike Weinmann" loading="lazy" decoding="async">
+          <span class="pcircle region__photo"><img class="pcircle__off" src="../assets/images/mike-mist-1000.webp" srcset="../assets/images/mike-mist-520.webp 520w, ../assets/images/mike-mist-1000.webp 1000w" sizes="120px" width="1000" height="1000" alt="" loading="lazy" decoding="async"><img class="pcircle__on" src="../assets/images/mike-cyan-1000.webp" srcset="../assets/images/mike-cyan-520.webp 520w, ../assets/images/mike-cyan-1000.webp 1000w" sizes="120px" width="1000" height="1000" alt="" loading="lazy" decoding="async"></span>
           <div class="region__text">
             <h2>North America</h2>
             <p>Mike Weinmann, founding partner</p>
@@ -94,7 +95,7 @@
           </div>
         </article>
         <article class="region" id="europe" data-fade>
-          <img src="../assets/images/vincent-480.webp" width="480" height="480" alt="Vincent Van Heyste" loading="lazy" decoding="async">
+          <span class="pcircle region__photo"><img class="pcircle__off" src="../assets/images/vincent-mist-1000.webp" srcset="../assets/images/vincent-mist-520.webp 520w, ../assets/images/vincent-mist-1000.webp 1000w" sizes="120px" width="1000" height="1000" alt="" loading="lazy" decoding="async"><img class="pcircle__on" src="../assets/images/vincent-cyan-1000.webp" srcset="../assets/images/vincent-cyan-520.webp 520w, ../assets/images/vincent-cyan-1000.webp 1000w" sizes="120px" width="1000" height="1000" alt="" loading="lazy" decoding="async"></span>
           <div class="region__text">
             <h2>Europe</h2>
             <p>Vincent Van Heyste, founding partner</p>
@@ -112,7 +113,7 @@
     <section class="include" id="first-email" aria-labelledby="email-title">
       <div class="include__head">
         <h2 id="email-title" data-split>What to include in a first email</h2>
-        <p data-fade>A short, plain-language note gives us a starting point for the financing discussion.</p>
+        <p data-lines>A short, plain-language note gives us a starting point for the financing discussion.</p>
       </div>
       <dl class="include__list">
         <div data-fade><dt>The company</dt><dd>Where you operate, what you sell, and who buys it.</dd></div>

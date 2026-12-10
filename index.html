@@ -22,7 +22,7 @@
       try { s = w.sessionStorage; } catch (e) {}
       if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       h.className = 'js-motion';
-      if (s && s.getItem('mv-leaving')) h.classList.add('is-arriving');
+      if (s && (s.getItem('mv-leaving') || (!s.getItem('mv-seen') && !w.location.hash))) h.classList.add('is-arriving');
       w.setTimeout(function () {
         if (!w.MV_READY) h.className = 'no-motion';
       }, 4000);
@@ -54,14 +54,15 @@
         <span class="hdr__menu-label">Menu</span><span class="burger" aria-hidden="true"><i></i><i></i></span>
       </button>
     </div>
+    <span class="hdr__progress" aria-hidden="true"></span>
   </header>
 
   <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" inert>
     <nav class="menu__links" aria-label="Site">
-      <a href="./">Home</a>
-      <a href="./investment-approach/">Investment approach</a>
-      <a href="./#founders">Founders</a>
-      <a href="./contact/">Contact</a>
+      <a href="./"><span>Home</span></a>
+      <a href="./investment-approach/"><span>Investment approach</span></a>
+      <a href="./#founders"><span>Founders</span></a>
+      <a href="./contact/"><span>Contact</span></a>
     </nav>
     <div class="menu__foot">
       <p>North America<br><a href="mailto:mike@mvolutionpartners.com">mike@mvolutionpartners.com</a></p>
@@ -77,7 +78,7 @@
         <p>Equity and debt financing of up to $100&nbsp;million for companies with significant intellectual property in North America and Europe.</p>
         <a class="ulink" href="./investment-approach/">Investment approach</a>
       </div>
-      <p class="hero__scroll" data-reveal-hero>Scroll</p>
+      <p class="hero__scroll" data-reveal-hero><span class="cue" aria-hidden="true"></span>Scroll</p>
     </section>
 
     <section class="about" id="about" aria-labelledby="about-title" data-about>
@@ -94,10 +95,10 @@
         <span data-fade><a class="ulink" href="#founders">Meet the founders</a></span>
       </div>
       <div class="facts__cards">
-        <article class="stat" data-stat><p class="stat__num">$100m</p><p class="stat__label">Maximum investment per company</p></article>
-        <article class="stat" data-stat><p class="stat__num">$4bn</p><p class="stat__label">Principal investments the founders have been involved in</p></article>
-        <article class="stat" data-stat><p class="stat__num">$40bn+</p><p class="stat__label">Capital markets and M&amp;A transactions advised on</p></article>
-        <article class="stat" data-stat><p class="stat__num">80+</p><p class="stat__label">Companies that have raised capital with the founders</p></article>
+        <article class="stat" data-stat><p class="stat__num" data-roll>$100m</p><p class="stat__label">Maximum investment per company</p></article>
+        <article class="stat" data-stat><p class="stat__num" data-roll>$4bn</p><p class="stat__label">Principal investments the founders have been involved in</p></article>
+        <article class="stat" data-stat><p class="stat__num" data-roll>$40bn+</p><p class="stat__label">Capital markets and M&amp;A transactions advised on</p></article>
+        <article class="stat" data-stat><p class="stat__num" data-roll>80+</p><p class="stat__label">Companies that have raised capital with the founders</p></article>
       </div>
     </section>
 
@@ -109,14 +110,16 @@
       <div class="chapters" data-chapters>
         <div class="chapters__stage">
           <div class="chapters__band" aria-hidden="true"></div>
-          <nav class="chapters__tabs" aria-label="Ways we invest"><button type="button" data-tab="0">Equity</button><button type="button" data-tab="1">Debt</button><button type="button" data-tab="2">Working with management</button></nav>
-          <div class="chapters__ghosts" aria-hidden="true"><p class="ghost" data-ghost="0"><span><span>Equity</span></span><span><span>financing</span></span></p><p class="ghost" data-ghost="1"><span><span>Debt</span></span><span><span>financing</span></span></p><p class="ghost" data-ghost="2"><span><span>Working</span></span><span><span>together</span></span></p></div>
-          <div class="chapters__photos" aria-hidden="true">
-            <img class="is-current" src="assets/images/photos/fern-1200.webp" srcset="assets/images/photos/fern-700.webp 700w, assets/images/photos/fern-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="lazy" decoding="async">
-            <img class="" src="assets/images/photos/strata-1200.webp" srcset="assets/images/photos/strata-700.webp 700w, assets/images/photos/strata-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="lazy" decoding="async">
-            <img class="" src="assets/images/photos/river-1200.webp" srcset="assets/images/photos/river-700.webp 700w, assets/images/photos/river-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="lazy" decoding="async">
+          <nav class="chapters__tabs" aria-label="Ways we invest"><button type="button" data-tab="0">Equity<i aria-hidden="true"></i></button><button type="button" data-tab="1">Debt<i aria-hidden="true"></i></button><button type="button" data-tab="2">Working with management<i aria-hidden="true"></i></button></nav>
+          <div class="chapters__art" aria-hidden="true">
+            <div class="chapters__ghosts"><p class="ghost" data-ghost="0"><span><span>Equity</span></span><span><span>financing</span></span></p><p class="ghost" data-ghost="1"><span><span>Debt</span></span><span><span>financing</span></span></p><p class="ghost" data-ghost="2"><span><span>Working</span></span><span><span>together</span></span></p></div>
+            <div class="chapters__photos">
+            <figure class="cp"><img src="assets/images/photos/fern-1200.webp" srcset="assets/images/photos/fern-700.webp 700w, assets/images/photos/fern-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="cp"><img src="assets/images/photos/strata-1200.webp" srcset="assets/images/photos/strata-700.webp 700w, assets/images/photos/strata-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="cp"><img src="assets/images/photos/river-1200.webp" srcset="assets/images/photos/river-700.webp 700w, assets/images/photos/river-1200.webp 1200w" sizes="(max-width: 860px) 70vw, 34vw" alt="" loading="lazy" decoding="async"></figure>
+            </div>
+            <div class="chapters__shapes"><i></i><i></i><i></i><i></i></div>
           </div>
-          <div class="chapters__shapes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           
           <article class="panel" id="equity" data-panel="0" aria-labelledby="equity-title">
             <div class="panel__text">
@@ -150,7 +153,7 @@
       </div>
       <div class="founders__grid">
         <a class="person" href="mike-weinmann/" data-person data-cursor="Read">
-          <div class="person__photo"><img src="assets/images/mike-800.webp" srcset="assets/images/mike-480.webp 480w, assets/images/mike-800.webp 800w" sizes="(max-width: 860px) 80vw, 30vw" width="800" height="800" alt="" loading="lazy" decoding="async"></div>
+          <div class="person__photo"><span class="pcircle"><img class="pcircle__off" src="assets/images/mike-mist-1000.webp" srcset="assets/images/mike-mist-520.webp 520w, assets/images/mike-mist-1000.webp 1000w" sizes="(max-width: 860px) 86vw, 34vw" width="1000" height="1000" alt="" loading="lazy" decoding="async"><img class="pcircle__on" src="assets/images/mike-cyan-1000.webp" srcset="assets/images/mike-cyan-520.webp 520w, assets/images/mike-cyan-1000.webp 1000w" sizes="(max-width: 860px) 86vw, 34vw" width="1000" height="1000" alt="" loading="lazy" decoding="async"></span></div>
           <div class="person__text">
             <h3>Mike Weinmann</h3>
             <p>Founding partner, North America. Formerly a partner and investment committee member at CRG, and in secured financing and IP monetization at Morgan Stanley.</p>
@@ -158,7 +161,7 @@
           </div>
         </a>
         <a class="person" href="vincent-van-heyste/" data-person data-cursor="Read">
-          <div class="person__photo"><img src="assets/images/vincent-800.webp" srcset="assets/images/vincent-480.webp 480w, assets/images/vincent-800.webp 800w" sizes="(max-width: 860px) 80vw, 30vw" width="800" height="800" alt="" loading="lazy" decoding="async"></div>
+          <div class="person__photo"><span class="pcircle"><img class="pcircle__off" src="assets/images/vincent-mist-1000.webp" srcset="assets/images/vincent-mist-520.webp 520w, assets/images/vincent-mist-1000.webp 1000w" sizes="(max-width: 860px) 86vw, 34vw" width="1000" height="1000" alt="" loading="lazy" decoding="async"><img class="pcircle__on" src="assets/images/vincent-cyan-1000.webp" srcset="assets/images/vincent-cyan-520.webp 520w, assets/images/vincent-cyan-1000.webp 1000w" sizes="(max-width: 860px) 86vw, 34vw" width="1000" height="1000" alt="" loading="lazy" decoding="async"></span></div>
           <div class="person__text">
             <h3>Vincent Van Heyste</h3>
             <p>Founding partner, Europe. Formerly a managing director in European M&amp;A at Morgan Stanley, and head of portfolio operations across 25 companies at HgCapital.</p>
@@ -177,8 +180,8 @@
       <span data-fade><a class="btn" href="contact/"><span>Contact a founding partner</span></a></span>
       <div class="strip" aria-hidden="true" data-strip><div class="strip__track"><figure class="strip__item"><img class="" src="assets/images/photos/peak-700.webp" srcset="assets/images/photos/peak-700.webp 700w, assets/images/photos/peak-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure><figure class="strip__item"><img class="" src="assets/images/photos/lake-700.webp" srcset="assets/images/photos/lake-700.webp 700w, assets/images/photos/lake-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure><figure class="strip__item"><img class="" src="assets/images/photos/leaves-700.webp" srcset="assets/images/photos/leaves-700.webp 700w, assets/images/photos/leaves-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure><figure class="strip__item"><img class="" src="assets/images/photos/face-700.webp" srcset="assets/images/photos/face-700.webp 700w, assets/images/photos/face-700.webp 700w" sizes="(max-width: 860px) 40vw, 16vw" alt="" loading="lazy" decoding="async"></figure></div></div>
       <div class="close__contacts">
-        <p data-fade><span>North America</span>Mike Weinmann<br><a class="ulink" href="mailto:mike@mvolutionpartners.com">mike@mvolutionpartners.com</a></p>
-        <p data-fade><span>Europe</span>Vincent Van Heyste<br><a class="ulink" href="mailto:vincent@mvolutionpartners.com">vincent@mvolutionpartners.com</a></p>
+        <p data-lines><span>North America</span>Mike Weinmann<br><a class="ulink" href="mailto:mike@mvolutionpartners.com">mike@mvolutionpartners.com</a></p>
+        <p data-lines><span>Europe</span>Vincent Van Heyste<br><a class="ulink" href="mailto:vincent@mvolutionpartners.com">vincent@mvolutionpartners.com</a></p>
       </div>
     </section>
   </main>

@@ -31,17 +31,23 @@ Open <http://localhost:3000/>.
 
 ## Motion
 
-GSAP (ScrollTrigger, SplitText) and Lenis, vendored in `assets/js/vendor/`.
+GSAP (ScrollTrigger, SplitText) and Lenis, vendored in `assets/js/vendor/`. Everything is in `assets/js/main.js`.
 
-- Each page opens with its headline rising line by line.
-- On the homepage:
-  - The about statement resolves word by word as the mountain photograph rises out of the page.
-  - The "How we invest" stage is pinned. Its photograph wipes, its shapes change and its terms update for each chapter.
-  - A strip of photographs drifts in the closing section and speeds up with your scroll.
-- Between pages, the logo's cyan circle grows from the point you clicked to fill the screen. It then shrinks into the cyan full stop of the next page's headline as the words rise to meet it.
-- Every page title ends in that cyan dot. The figures count up, and on desktop a small cyan circle follows the pointer and names the action over founder cards.
-- With reduced motion, or without JavaScript, every page is static and complete.
+- **Opening:** on a visitor's first page the screen is cyan. The logo's circle shrinks onto the full stop of the headline while the words rise, relax out of a condensed cut and tighten into place. Every page change repeats the idea: the circle grows from the click, then settles into the next page's full stop.
+- **Reading:** headings and paragraphs rise line by line out of a mask. The about statement deepens from grey to navy word by word as a mountain photograph opens like a window.
+- **Figures:** the numbers roll like an odometer, and divider lines draw themselves across as their row arrives.
+- **How we invest:** a pinned stage. The photograph, shape, large word and terms change together, with a hairline progress under each tab.
+- **Founders:** each portrait opens as a circle from its centre. On a mouse it turns cyan when chosen; on a phone it turns cyan as it passes through the middle of the screen.
+- **Details:** the header hides on the way down and draws your progress along its foot; the menu is drawn down and its links rise from masks. On a mouse, labels roll, buttons pull towards the pointer and a small cyan cursor names the action.
+- **Phones:** scrolling is native (the smooth-wheel library is mouse-only). Text is split only at the moment it is revealed and is put back afterwards, so the browser bar sliding in and out can never replay or hide it. The chapter stage lays out to whatever height it has.
+- **Fallbacks:** with reduced motion, or without JavaScript, every page is static and complete. If a motion module ever fails, nothing stays hidden.
 
 ## Editing
 
-Each page is a self-contained HTML file; the header and footer are repeated in each. Copy comes from the firm's published materials and the founders' biographies.
+Pages are generated from one script so the header, menu and footer stay identical:
+
+```sh
+python3 tools/build.py
+```
+
+Edit `tools/build.py` (copy and structure), then run it to rewrite the HTML files. Copy comes from the firm's published materials and the founders' biographies. Founder portraits are circles baked in two tones (`assets/images/<name>-mist-*.webp` and `-cyan-*.webp`) from the high-resolution originals on the previous website.

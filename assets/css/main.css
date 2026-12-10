@@ -21,6 +21,7 @@
   --slate: #56667e;
   --rule: #d3dae3;
   --cyan: #36c5f2;
+  --cyan-deep: #0b98e6; /* cyan laid over cyan */
 
   --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --gutter: clamp(20px, 5vw, 72px);
@@ -580,7 +581,10 @@ h1, h2, h3 { font-weight: 400; }
   margin: 0 auto;
 }
 .way { display: grid; align-content: start; gap: 14px; scroll-margin-top: calc(var(--hdr) + 24px); }
-.way__fig { position: relative; margin: 0 0 12px; aspect-ratio: 4 / 5; }
+.way__fig { position: relative; margin: 0 0 12px; aspect-ratio: 4 / 5; display: grid; place-items: center; }
+/* Each way's shape, built from the logo's circle, sits on its photograph. */
+.way__fig .glyph { width: 46%; z-index: 1; }
+.way__fig .glyph--together { width: 62%; }
 .way:nth-child(2) .way__fig { margin-top: clamp(40px, 8vh, 110px); }
 .way__frame { position: absolute; inset: 0; overflow: hidden; background: var(--mist-2); }
 /* The photograph sits in a frame a little taller than itself, so it can drift with the scroll. */
@@ -837,7 +841,9 @@ h1, h2, h3 { font-weight: 400; }
 .glyph--together { width: 56%; aspect-ratio: 1.6; }
 .glyph--together i { top: 0; width: 62.5%; height: 100%; border-radius: 50%; }
 .glyph--together i:nth-child(1) { left: 0; }
-.glyph--together i:nth-child(2) { right: 0; }
+.glyph--together i:nth-child(2) { right: 0; overflow: hidden; }
+/* Where the circles meet: the first circle, seen through the second. */
+.glyph--together b { position: absolute; top: 0; left: -60%; width: 100%; height: 100%; border-radius: 50%; background: var(--cyan-deep); }
 .compare__item h3 { font-size: var(--t-h3); letter-spacing: -0.03em; margin-bottom: 8px; }
 .compare__item p { color: var(--slate); font-size: 16px; }
 

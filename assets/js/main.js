@@ -656,9 +656,12 @@
         tl.to(parts, { scaleY: 0.78, transformOrigin: '50% 100%', duration: 0.45, ease: 'power3.in', stagger: 0.08 })
           .to(parts, { scaleY: 1, duration: 1.1, ease: 'elastic.out(1, 0.55)', stagger: 0.08 }, 0.42);
       } else {
+        // The lens rides inside the second circle, so it moves twice as far to stay on the first.
+        var lens = $('b', glyph);
         tl.to(parts[0], { xPercent: 22, duration: 0.9, ease: 'expo.inOut' })
           .to(parts[1], { xPercent: -22, duration: 0.9, ease: 'expo.inOut' }, 0)
-          .to(parts, { xPercent: 0, duration: 1.2, ease: 'expo.inOut' }, 1.15);
+          .to(lens, { xPercent: 44, duration: 0.9, ease: 'expo.inOut' }, 0)
+          .to(parts.concat(lens), { xPercent: 0, duration: 1.2, ease: 'expo.inOut' }, 1.15);
       }
       way._story = tl;
     };
@@ -947,10 +950,13 @@
       var frame = $('.way__frame', way);
       var img = $$('.way__pic', frame);
       var parts = $$('.glyph i', way);
+      var lens = $$('.glyph b', way);
       var story = storyFor(way);
       gsap.set(frame, { clipPath: 'inset(50% 0% 50% 0%)' });
       gsap.set(img, { scale: 1.25 });
       gsap.set(parts, { scale: 0, transformOrigin: '50% 100%' });
+      // While the circles grow they are at different scales, so the lens waits until both are whole.
+      gsap.set(lens, { opacity: 0 });
       ScrollTrigger.create({
         trigger: way, start: 'top 75%', once: true,
         onEnter: function () {
@@ -958,6 +964,7 @@
             .to(frame, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', clearProps: 'clipPath' })
             .to(img, { scale: 1, duration: 2.1, ease: EASE }, 0)
             .to(parts, { scale: 1, duration: 1.2, ease: 'expo.out', stagger: 0.1 }, 0.75)
+            .to(lens, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 1.55)
             .add(function () {
               way._ready = true;
               if (story) story();

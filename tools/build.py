@@ -306,12 +306,17 @@ def atlas(p="./"):
       </figure>"""
 
 
+GLYPH = {"equity": "<i></i>" * 3, "debt": "<i></i>" * 4, "together": "<i></i><i><b></b></i>"}
+
+
 def way(i, w, p="./"):
     ph = f'{p}assets/images/photos/{w["photo"]}'
+    parts = GLYPH[w["glyph"]]
     return f"""
         <article class="way" id="{w['id']}" aria-labelledby="{w['id']}-title" data-way>
           <figure class="way__fig" aria-hidden="true">
             <span class="way__frame"><span class="way__pic"><img src="{ph}-1200.webp" srcset="{ph}-700.webp 700w, {ph}-1200.webp 1200w" sizes="(max-width: 860px) 86vw, 30vw" alt="" loading="lazy" decoding="async"></span></span>
+            <span class="glyph glyph--{w['glyph']}">{parts}</span>
           </figure>
           <h3 id="{w['id']}-title">{w['name']}</h3>
           <p>{w['text']}</p>

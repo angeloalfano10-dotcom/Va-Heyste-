@@ -18,13 +18,14 @@ Open <http://localhost:3000/>.
 | `/investment-approach/` | Investment fit, equity and debt, working with management |
 | `/contact/` | Regional contacts and what to include in a first email |
 | `/mike-weinmann/`, `/vincent-van-heyste/` | Biographies |
+| `/legal/` | Legal notice: information only, past experience, privacy, image credits (not indexed) |
 
 ## Design
 
 - **Palette:** white paper, light grey panels, the brand navy (`#11284c`) as ink, and the logo's cyan (`#36c5f2`) as flat shapes.
 - **Type:** Archivo throughout, self-hosted, with its OFL license in `assets/fonts/`.
 - **Photography:** Ansel Adams' National Park Service photographs, which are public domain (see `assets/images/photos/SOURCES.md`). They are toned to soft greys.
-- **Shapes:** built from the logo's circle. They change form as you scroll through the three ways the firm invests:
+- **Shapes:** built from the logo's circle, one for each of the three ways the firm invests:
   - Equity: a whole, with one quarter drawn out as the stake.
   - Debt: a repayment schedule that steps down.
   - Working with management: two overlapping circles.
@@ -41,6 +42,7 @@ GSAP (ScrollTrigger, SplitText) and Lenis, vendored in `assets/js/vendor/`. Ever
 - **Founders:** each portrait opens as a circle from its centre. On a mouse it lifts slightly when chosen.
 - **Details:** the header hides on the way down and draws your progress along its foot; the menu is drawn down and its links rise from masks. On a mouse, labels roll, buttons pull towards the pointer and a small cyan cursor names the action.
 - **Phones:** scrolling is native (the smooth-wheel library is mouse-only). Text is split only at the moment it is revealed and is put back afterwards, so the browser bar sliding in and out can never replay or hide it.
+- **Footer:** the name signs off each page, rising letter by letter before the cyan full stop lands. On the homepage the header marks the section being read.
 - **Fallbacks:** with reduced motion, or without JavaScript, every page is static and complete. If a motion module ever fails, nothing stays hidden.
 
 ## Editing
@@ -52,3 +54,7 @@ python3 tools/build.py
 ```
 
 Edit `tools/build.py` (copy and structure), then run it to rewrite the HTML files. Copy comes from the firm's published materials and the founders' biographies. Founder portraits are natural-colour circles (`assets/images/<name>-colour-*.webp`) made from the high-resolution originals on the previous website.
+
+## Search
+
+`tools/build.py` also writes `robots.txt`, `sitemap.xml` and `site.webmanifest`, and gives every page a canonical link, social cards and structured data (the firm, the website, each founder, page type and breadcrumbs). All of these use the `BASE` address at the top of the script. **When the site moves to its own domain, change `BASE` there and rebuild**, then submit the new `sitemap.xml` in Google Search Console.

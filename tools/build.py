@@ -1,7 +1,115 @@
+import datetime
+import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "MVolution Partners"
+# The public address of the site. Canonical links, the sitemap and structured data all
+# use it: change it here (and rebuild) when the site moves to its own domain.
+BASE = "https://project-s11wc.vercel.app"
+TODAY = datetime.date.today().isoformat()
+
+ORG_ID = BASE + "/#organization"
+SITE_ID = BASE + "/#website"
+
+FOUNDERS = {
+    "mike": {
+        "slug": "mike-weinmann", "name": "Mike Weinmann", "given": "Mike", "family": "Weinmann",
+        "title": "Founding Partner, North America", "email": "mike@mvolutionpartners.com",
+        "linkedin": "https://www.linkedin.com/in/michael-weinmann-4682106/",
+        "schools": ["Johns Hopkins University"],
+        "knows": ["Growth capital", "Secured debt financing", "Intellectual property monetization", "Healthcare investing"],
+    },
+    "vincent": {
+        "slug": "vincent-van-heyste", "name": "Vincent Van Heyste", "given": "Vincent", "family": "Van Heyste",
+        "title": "Founding Partner, Europe", "email": "vincent@mvolutionpartners.com",
+        "linkedin": "https://www.linkedin.com/in/vincent-van-heyste-b09201/",
+        "schools": ["London School of Economics and Political Science", "KU Leuven"],
+        "knows": ["Growth capital", "Mergers and acquisitions", "Private equity portfolio operations", "Principal investing"],
+    },
+}
+
+
+def person_ld(key):
+    f = FOUNDERS[key]
+    return {
+        "@type": "Person",
+        "@id": f"{BASE}/{f['slug']}/#person",
+        "name": f["name"],
+        "givenName": f["given"],
+        "familyName": f["family"],
+        "jobTitle": f["title"],
+        "worksFor": {"@id": ORG_ID},
+        "url": f"{BASE}/{f['slug']}/",
+        "image": f"{BASE}/assets/images/{key}-colour-1000.webp",
+        "email": f"mailto:{f['email']}",
+        "sameAs": [f["linkedin"]],
+        "alumniOf": [{"@type": "CollegeOrUniversity", "name": n} for n in f["schools"]],
+        "knowsAbout": f["knows"],
+        "hasCredential": {
+            "@type": "EducationalOccupationalCredential",
+            "name": "CFA Institute Certificate in ESG Investing",
+            "recognizedBy": {"@type": "Organization", "name": "CFA Institute"},
+        },
+    }
+
+
+ORG_LD = {
+    "@type": "Organization",
+    "@id": ORG_ID,
+    "name": SITE,
+    "alternateName": "MVolution",
+    "url": BASE + "/",
+    "logo": {"@type": "ImageObject", "url": BASE + "/assets/images/logo-square.png", "width": 512, "height": 512},
+    "image": BASE + "/assets/images/og.jpg",
+    "description": "Growth capital firm providing up to $100 million in equity and debt financing to companies with significant intellectual property in North America and Europe.",
+    "areaServed": [{"@type": "Place", "name": "North America"}, {"@type": "Place", "name": "Europe"}],
+    "knowsAbout": ["Growth capital", "Equity financing", "Debt financing", "Intellectual property", "Private investment"],
+    "founder": [{"@id": f"{BASE}/{f['slug']}/#person"} for f in FOUNDERS.values()],
+    "contactPoint": [
+        {"@type": "ContactPoint", "contactType": "Investment enquiries, North America", "email": FOUNDERS["mike"]["email"], "areaServed": "North America", "availableLanguage": "English"},
+        {"@type": "ContactPoint", "contactType": "Investment enquiries, Europe", "email": FOUNDERS["vincent"]["email"], "areaServed": "Europe", "availableLanguage": "English"},
+    ],
+}
+
+WEBSITE_LD = {
+    "@type": "WebSite",
+    "@id": SITE_ID,
+    "url": BASE + "/",
+    "name": SITE,
+    "description": ORG_LD["description"],
+    "publisher": {"@id": ORG_ID},
+    "inLanguage": "en",
+}
+
+
+def page_ld(path, title, desc, kind="WebPage", crumbs=None, extra=None, main=None):
+    """The structured data for one page: the firm, the site, the page and its trail."""
+    url = BASE + path
+    page = {
+        "@type": kind,
+        "@id": url + "#webpage",
+        "url": url,
+        "name": title,
+        "description": desc,
+        "isPartOf": {"@id": SITE_ID},
+        "about": {"@id": ORG_ID},
+        "inLanguage": "en",
+        "dateModified": TODAY,
+    }
+    if main:
+        page["mainEntity"] = {"@id": main}
+    graph = [ORG_LD, WEBSITE_LD, page]
+    if crumbs:
+        page["breadcrumb"] = {"@id": url + "#breadcrumb"}
+        items = [("Home", BASE + "/")] + crumbs
+        graph.append({
+            "@type": "BreadcrumbList",
+            "@id": url + "#breadcrumb",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)],
+        })
+    graph += extra or []
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":"))
 
 
 def pcircle(p, who, alt="", sizes="(max-width: 860px) 86vw, 34vw", eager=False, cls="pcircle"):
@@ -24,7 +132,7 @@ def write(rel, html):
     print("wrote", rel)
 
 
-def head(p, title, desc, page):
+def head(p, title, desc, page, path="/", ld=None, robots="index, follow, max-image-preview:large, max-snippet:-1"):
     return f"""<!doctype html>
 <html lang="en" class="no-motion">
 <head>
@@ -32,15 +140,27 @@ def head(p, title, desc, page):
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{title}</title>
   <meta name="description" content="{desc}">
+  <meta name="robots" content="{robots}">
+  <link rel="canonical" href="{BASE}{path}">
   <meta name="theme-color" content="#ffffff">
-  <meta property="og:type" content="website">
+  <meta name="author" content="{SITE}">
+  <meta property="og:type" content="{'profile' if page == 'profile' else 'website'}">
   <meta property="og:site_name" content="{SITE}">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="{BASE}{path}">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{desc}">
-  <meta property="og:image" content="https://project-s11wc.vercel.app/assets/images/og.jpg">
+  <meta property="og:image" content="{BASE}/assets/images/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MVolution Partners: growth capital for companies built on intellectual property">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{title}">
+  <meta name="twitter:description" content="{desc}">
+  <meta name="twitter:image" content="{BASE}/assets/images/og.jpg">
   <link rel="icon" href="{p}assets/images/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="{p}assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="{p}site.webmanifest">{'' if not ld else chr(10) + '  <script type="application/ld+json">' + ld + '</script>'}
   <link rel="preload" href="{p}assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{p}assets/css/main.css">
   <script>
@@ -109,6 +229,7 @@ def chrome(p, page):
 def footer(p):
     return f"""
   <footer class="ftr">
+    <p class="ftr__mark" aria-hidden="true" data-mark><span>MVolution</span><span class="dot"></span></p>
     <div class="ftr__inner">
       <nav class="ftr__links" aria-label="Footer">
         <a href="{p}investment-approach/">Investment approach</a>
@@ -116,6 +237,7 @@ def footer(p):
         <a href="{p}contact/">Contact</a>
         <a href="https://www.linkedin.com/in/michael-weinmann-4682106/" rel="noopener">Mike Weinmann on LinkedIn</a>
         <a href="https://www.linkedin.com/in/vincent-van-heyste-b09201/" rel="noopener">Vincent Van Heyste on LinkedIn</a>
+        <a href="{p}legal/">Legal notice</a>
       </nav>
       <p class="ftr__legal">&copy; 2026 MVolution Partners. Remote-first, investing in North America and Europe.</p>
     </div>
@@ -176,9 +298,10 @@ def way(i, w, p="./"):
 
 
 p = "./"
-home = head(p, "MVolution Partners | Growth capital for companies built on IP",
-            "MVolution Partners provides up to $100 million in equity and debt financing to companies with significant intellectual property in North America and Europe.",
-            "home") + chrome(p, "home") + f"""
+HOME_TITLE = "MVolution Partners | Growth capital for companies built on IP"
+HOME_DESC = "MVolution Partners provides up to $100 million in equity and debt financing to companies with significant intellectual property in North America and Europe."
+home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
+            page_ld("/", HOME_TITLE, HOME_DESC, extra=[person_ld("mike"), person_ld("vincent")])) + chrome(p, "home") + f"""
   <main id="main" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title" data-hero>
       <h1 class="hero__title" id="hero-title" aria-label="Growth built on IP.">{lines(["Growth", "built on", "IP<span class='dot' aria-hidden='true'></span>"])}</h1>
@@ -295,9 +418,10 @@ eq_small = '<div class="glyph glyph--equity"><i></i><i></i><i></i></div>'
 debt_small = '<div class="glyph glyph--debt"><i></i><i></i><i></i><i></i></div>'
 tog_small = '<div class="glyph glyph--together"><i></i><i></i></div>'
 
-approach = head(p, "Investment approach | MVolution Partners",
-                "How MVolution Partners invests: up to $100 million in equity or debt for companies with significant intellectual property, and hands-on work with management.",
-                "approach") + chrome(p, "approach") + f"""
+AP_TITLE = "Investment approach: equity and debt up to $100m | MVolution Partners"
+AP_DESC = "How MVolution Partners invests: up to $100 million in equity or debt for companies with significant intellectual property, and hands-on work with management."
+approach = head(p, AP_TITLE, AP_DESC, "approach", "/investment-approach/",
+                page_ld("/investment-approach/", AP_TITLE, AP_DESC, crumbs=[("Investment approach", BASE + "/investment-approach/")])) + chrome(p, "approach") + f"""
   <main id="main" tabindex="-1">{page_hero(["How we", "invest<span class='dot' aria-hidden='true'></span>"], "Up to $100&nbsp;million in growth capital for companies with significant intellectual property in North America and Europe. We consider both equity and debt.", ulink("../contact/", "Contact a founding partner"))}
     {band("lake-band")}
 
@@ -366,9 +490,10 @@ def contact_row(cid, region, name, email, img, bio):
         </article>"""
 
 
-contact = head(p, "Contact | MVolution Partners",
-               "Contact the MVolution Partners founding partner for your region: Mike Weinmann for North America, Vincent Van Heyste for Europe.",
-               "contact") + chrome(p, "contact") + f"""
+CT_TITLE = "Contact the founding partners | MVolution Partners"
+CT_DESC = "Contact the MVolution Partners founding partner for your region: Mike Weinmann for North America, Vincent Van Heyste for Europe."
+contact = head(p, CT_TITLE, CT_DESC, "contact", "/contact/",
+               page_ld("/contact/", CT_TITLE, CT_DESC, "ContactPage", crumbs=[("Contact", BASE + "/contact/")])) + chrome(p, "contact") + f"""
   <main id="main" tabindex="-1">{page_hero(["Start a", "conversation<span class='dot' aria-hidden='true'></span>"], "Send a brief introduction to the founding partner who covers your region. MVolution is remote-first and works with companies across North America and Europe.")}
 
     <section class="regions" aria-label="Regional contacts">{contact_row('north-america', 'North America', 'Mike Weinmann', 'mike@mvolutionpartners.com', 'mike', 'mike-weinmann')}{contact_row('europe', 'Europe', 'Vincent Van Heyste', 'vincent@mvolutionpartners.com', 'vincent', 'vincent-van-heyste')}
@@ -404,7 +529,12 @@ def profile(first, last, img, email, linkedin, region, figures, timeline, sectio
           {extra}{body}
         </section>"""
     o_name, o_slug, o_img = other
-    return head(p, f"{full} | MVolution Partners", f"{full}, founding partner of MVolution Partners, covering {region}.", "profile") + chrome(p, "profile") + f"""
+    slug = full.lower().replace(" ", "-")
+    title = f"{full}, Founding Partner, {region} | MVolution Partners"
+    desc = f"{full}, founding partner of MVolution Partners covering {region}: experience in growth capital and principal investing, education and contact details."
+    pid = f"{BASE}/{slug}/#person"
+    return head(p, title, desc, "profile", f"/{slug}/",
+                page_ld(f"/{slug}/", title, desc, "ProfilePage", crumbs=[(full, f"{BASE}/{slug}/")], extra=[person_ld(img)], main=pid)) + chrome(p, "profile") + f"""
   <main id="main" tabindex="-1">
     <section class="profile" aria-labelledby="page-title" data-hero>
       <h1 class="phero__title" id="page-title">{lines([first, last])}</h1>
@@ -472,8 +602,93 @@ write("vincent-van-heyste/index.html", profile(
         "Vincent grew up in Belgium and moved to London in 1997, where he met his wife Georgia. They have two children. He is a keen skier and keeps fit with running, cycling, and water skiing."])],
     ("Mike Weinmann", "mike-weinmann", "mike")))
 
-lost = head("/", "Page not found | MVolution Partners", "This page could not be found.", "lost") + chrome("/", "lost") + f"""
+LG_TITLE = "Legal notice | MVolution Partners"
+LG_DESC = "Legal notice, privacy and image credits for the MVolution Partners website."
+legal = head(p, LG_TITLE, LG_DESC, "legal", "/legal/",
+             page_ld("/legal/", LG_TITLE, LG_DESC, crumbs=[("Legal notice", BASE + "/legal/")]), "noindex, follow") + chrome(p, "legal") + f"""
+  <main id="main" tabindex="-1">{page_hero(["Legal", "notice<span class='dot' aria-hidden='true'></span>"], "The terms that apply to this website, how we treat the information you send us, and where our photographs come from.")}
+
+    <div class="reading reading--legal">
+      <nav class="toc" aria-label="On this page" data-toc>
+        <a href="#information">Information only</a>
+        <a href="#experience">Past experience</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#credits">Image credits</a>
+      </nav>
+      <div class="reading__body">
+        <section class="chapter" id="information" aria-labelledby="information-title">
+          <h2 id="information-title" data-split>Information only</h2>
+          <p data-lines>This website describes MVolution Partners and its founding partners. It is not an offer to sell, or a solicitation of an offer to buy, any security or financial product, and it is not investment, legal or tax advice. Any financing is subject to due diligence, agreed documentation and approval.</p>
+        </section>
+        <section class="chapter" id="experience" aria-labelledby="experience-title">
+          <h2 id="experience-title" data-split>Past experience</h2>
+          <p data-lines>Figures that describe the founding partners&rsquo; experience relate to their roles at previous firms. They are not results of MVolution Partners and do not indicate future results.</p>
+        </section>
+        <section class="chapter" id="privacy" aria-labelledby="privacy-title">
+          <h2 id="privacy-title" data-split>Privacy</h2>
+          <p data-lines>This website sets no cookies and uses no analytics or advertising trackers. Our hosting provider, Vercel, processes standard server logs, such as IP addresses, to deliver and protect the site.</p>
+          <p data-lines>When you email us, we use your message and contact details to reply and to consider a possible financing. To ask about, correct or delete information you have sent, write to the partner you contacted: <a href="mailto:mike@mvolutionpartners.com">mike@mvolutionpartners.com</a> or <a href="mailto:vincent@mvolutionpartners.com">vincent@mvolutionpartners.com</a>.</p>
+        </section>
+        <section class="chapter" id="credits" aria-labelledby="credits-title">
+          <h2 id="credits-title" data-split>Image credits</h2>
+          <p data-lines>Landscape photographs by Ansel Adams, from the U.S. National Archives and Records Administration, in the public domain. Cloud textures are original to this website.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+""" + footer(p)
+write("legal/index.html", legal)
+
+lost = head("/", "Page not found | MVolution Partners", "This page could not be found.", "lost", "/404.html", None, "noindex, follow") + chrome("/", "lost") + f"""
   <main id="main" tabindex="-1">{page_hero(["Page not", "found<span class='dot' aria-hidden='true'></span>"], "The page you were looking for doesn&rsquo;t exist or has moved.", btn("/", "Back to the homepage"))}
   </main>
 """ + footer("/")
 write("404.html", lost)
+
+
+# ---------------------------------------------------------------------------
+# Files for search engines and devices
+# ---------------------------------------------------------------------------
+
+write("robots.txt", f"""User-agent: *
+Allow: /
+
+Sitemap: {BASE}/sitemap.xml
+""")
+
+PAGES = [
+    ("/", "1.0", []),
+    ("/investment-approach/", "0.8", []),
+    ("/mike-weinmann/", "0.7", [("mike", "Mike Weinmann, Founding Partner, North America")]),
+    ("/vincent-van-heyste/", "0.7", [("vincent", "Vincent Van Heyste, Founding Partner, Europe")]),
+    ("/contact/", "0.8", []),
+]
+urls = ""
+for path, prio, imgs in PAGES:
+    pics = "".join(f"""
+    <image:image><image:loc>{BASE}/assets/images/{k}-colour-1000.webp</image:loc></image:image>""" for k, t in imgs)
+    urls += f"""
+  <url>
+    <loc>{BASE}{path}</loc>
+    <lastmod>{TODAY}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>{prio}</priority>{pics}
+  </url>"""
+write("sitemap.xml", f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">{urls}
+</urlset>
+""")
+
+write("site.webmanifest", json.dumps({
+    "name": SITE,
+    "short_name": "MVolution",
+    "description": ORG_LD["description"],
+    "start_url": "/",
+    "display": "browser",
+    "background_color": "#ffffff",
+    "theme_color": "#ffffff",
+    "icons": [
+        {"src": "/assets/images/icon-192.png", "sizes": "192x192", "type": "image/png"},
+        {"src": "/assets/images/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    ],
+}, indent=2) + "\n")

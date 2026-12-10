@@ -226,8 +226,13 @@ h1, h2, h3 { font-weight: 400; }
   transform-origin: bottom;
   transition: transform 0.6s var(--ease);
 }
-.btn:hover::before, .btn:focus-visible::before { transform: scaleY(1); }
-.btn:hover, .btn:focus-visible { color: var(--ink); }
+.btn:focus-visible::before { transform: scaleY(1); }
+.btn:focus-visible { color: var(--ink); }
+/* Hover colours only with a real pointer: on a phone a tap would leave them stuck on. */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover::before { transform: scaleY(1); }
+  .btn:hover { color: var(--ink); }
+}
 
 /* --------------------------------------------------------------------------
    Header
@@ -296,8 +301,12 @@ h1, h2, h3 { font-weight: 400; }
   transform-origin: bottom;
   transition: transform 0.6s var(--ease);
 }
-.hdr__cta:hover::before, .hdr__cta:focus-visible::before { transform: scaleY(1); }
-.hdr__cta:hover, .hdr__cta:focus-visible { color: var(--ink); }
+.hdr__cta:focus-visible::before { transform: scaleY(1); }
+.hdr__cta:focus-visible { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .hdr__cta:hover::before { transform: scaleY(1); }
+  .hdr__cta:hover { color: var(--ink); }
+}
 
 .hdr__menu {
   display: none;
@@ -1165,3 +1174,24 @@ html { -webkit-tap-highlight-color: transparent; }
   .strip__item img { transition: transform 1.2s var(--ease); }
   .strip__item:hover img { transform: scale(1.06); }
 }
+
+/* --------------------------------------------------------------------------
+   Footer signature
+   -------------------------------------------------------------------------- */
+
+.ftr__mark {
+  display: flex;
+  align-items: baseline;
+  overflow: hidden;
+  padding: clamp(56px, 9vh, 110px) var(--gutter) 0;
+  font-size: clamp(4rem, 21.6vw, 26rem);
+  line-height: 0.8;
+  letter-spacing: -0.065em;
+  white-space: nowrap;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ftr__mark .dot { width: 0.15em; height: 0.15em; margin-left: 0.06em; flex: none; }
+.hdr__nav a.is-active::after { transform: scaleX(1); transform-origin: left; }
+

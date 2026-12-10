@@ -269,6 +269,42 @@
     });
   }
 
+  // On the homepage the header marks the section being read.
+  function initSpy() {
+    if (d.body.getAttribute('data-page') !== 'home' || !w.IntersectionObserver) return;
+    var pairs = $$('.hdr__nav a[href*="#"]').map(function (a) {
+      return [a, d.getElementById(a.getAttribute('href').split('#')[1])];
+    }).filter(function (x) { return x[1]; });
+    if (!pairs.length) return;
+    var io = new IntersectionObserver(function () {
+      var line = w.innerHeight * 0.4, on = null;
+      pairs.forEach(function (x) {
+        var r = x[1].getBoundingClientRect();
+        if (r.top <= line && r.bottom > line) on = x[0];
+      });
+      pairs.forEach(function (x) { x[0].classList.toggle('is-active', x[0] === on); });
+    }, { rootMargin: '-40% 0px -59% 0px' });
+    pairs.forEach(function (x) { io.observe(x[1]); });
+  }
+
+  // The footer signs off: the name rises letter by letter, then the full stop lands.
+  function initMark() {
+    var mark = $('[data-mark]');
+    if (!mark) return;
+    var word = mark.firstElementChild;
+    var dot = $('.dot', mark);
+    var split = SplitText.create(word, { type: 'chars' });
+    gsap.set(split.chars, { yPercent: 105 });
+    gsap.set(dot, { scale: 0 });
+    ScrollTrigger.create({
+      trigger: mark, start: 'top 92%', once: true,
+      onEnter: function () {
+        gsap.to(split.chars, { yPercent: 0, duration: 1.5, ease: EASE, stagger: 0.045 });
+        gsap.to(dot, { scale: 1, duration: 1.2, ease: 'elastic.out(1, 0.55)', delay: 0.75 });
+      }
+    });
+  }
+
   function initAccordions() {
     $$('.faq details').forEach(function (det) {
       var sum = $('summary', det);
@@ -690,6 +726,7 @@
   function boot() {
     safe('menu', initMenu);
     safe('copy', initCopy);
+    safe('spy', initSpy);
     if (!motion) {
       safe('header', initHeader);
       safe('links', initLinks);
@@ -710,6 +747,7 @@
     safe('strip', initStrip);
     safe('bands', initBands);
     safe('rules', initRules);
+    safe('mark', initMark);
     safe('pointer', initPointer);
     var wait = 0.35;
     safe('intro', function () { wait = intro(); });

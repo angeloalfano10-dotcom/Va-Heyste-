@@ -452,17 +452,17 @@
   function initStats() {
     var cards = $$('.facts__cards .stat');
     if (cards.length) {
-      gsap.set(cards, { opacity: 0, y: 30 });
+      gsap.set(cards, { '--draw': 0 });
+      gsap.set($$('.stat__num, .stat__label', $('.facts__cards')), { opacity: 0, y: 24 });
       ScrollTrigger.batch(cards, {
-        start: 'top 88%', once: true,
+        start: 'top 90%', once: true,
         onEnter: function (batch) {
-          gsap.to(batch, { opacity: 1, y: 0, duration: 1.2, ease: EASE, stagger: 0.12 });
-          batch.forEach(function (card, k) { rollNumber($('.stat__num', card), 0.2 + k * 0.12); });
+          gsap.to(batch, { '--draw': 1, duration: 1.4, ease: 'expo.inOut', stagger: 0.12 });
+          batch.forEach(function (card, k) {
+            gsap.to($$('.stat__num, .stat__label', card), { opacity: 1, y: 0, duration: 1.2, ease: EASE, stagger: 0.08, delay: 0.25 + k * 0.12, clearProps: 'transform,opacity' });
+            rollNumber($('.stat__num', card), 0.3 + k * 0.12);
+          });
         }
-      });
-      gsap.to($$('.facts__cards > :nth-child(even)'), {
-        yPercent: -12, ease: 'none',
-        scrollTrigger: { trigger: '.facts__cards', start: 'top bottom', end: 'bottom top', scrub: true }
       });
     }
     $$('.figures .stat__num').forEach(function (el) {

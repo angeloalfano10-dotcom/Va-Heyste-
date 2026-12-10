@@ -432,12 +432,17 @@ h1, h2, h3 { font-weight: 400; }
    scrolls over it: first the headline, which lifts away, then the statement, which fills
    in word by word as it passes. Plain scrolling over a background that stays put. */
 .opening { position: relative; }
+/* The stage spans the whole opening; the view inside it holds still at the top of the
+   screen and lets go exactly where the opening ends. */
 .opening__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.opening__view {
   position: sticky;
   top: 0;
-  z-index: 0;
   height: 100svh;
-  margin-bottom: -100svh;
   overflow: hidden;
 }
 .opening .hero, .opening .about { position: relative; z-index: 1; }
@@ -550,27 +555,45 @@ html:not(.js-motion) .cloud, .no-motion .cloud { animation: none; }
   line-height: 1.32;
   letter-spacing: -0.02em;
 }
+/* The figures read like a report: large numerals on fine rules, each rule drawing
+   across as its row arrives. No boxes. */
 .facts__cards {
-  grid-column: 7 / span 5;
+  grid-column: 7 / span 6;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding-bottom: clamp(48px, 10vh, 120px);
+  border-bottom: 1px solid var(--rule);
 }
-.facts__cards > :nth-child(even) { transform: translateY(clamp(48px, 10vh, 120px)); }
 .stat {
+  --draw: 1;
   position: relative;
-  min-height: clamp(240px, 34vh, 340px);
-  padding: clamp(20px, 2vw, 28px);
+  padding: clamp(22px, 3.2vh, 36px) 0 clamp(26px, 4.4vh, 50px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 40px;
-  border: 1px solid var(--rule);
-  margin: 0 -1px -1px 0;
-  background: var(--white);
+  gap: 18px;
 }
+.stat::before,
+.stat::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  transform-origin: left;
+}
+.stat::before { background: var(--rule); transform: scaleX(var(--draw)); }
+.stat::after { background: var(--ink); transform: scaleX(0); transition: transform 0.9s var(--ease); }
+.facts__cards .stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 17ch);
+  align-items: end;
+  column-gap: 24px;
+}
+.facts__cards .stat__num { font-size: clamp(3.4rem, 6.4vw, 7.2rem); }
+.facts__cards .stat__label { padding-bottom: 0.4em; }
 .stat__num {
   font-size: clamp(3rem, 5.4vw, 5.6rem);
+  transition: transform 0.9s var(--ease);
   font-weight: 300;
   line-height: 0.9;
   letter-spacing: -0.055em;
@@ -1172,8 +1195,8 @@ details[open] .plus::after { transform: rotate(0deg); }
 
   .facts { display: block; }
   .facts__copy { position: static; margin-bottom: 48px; }
-  .facts__cards > :nth-child(even) { transform: translateY(40px); }
-  .stat { min-height: 200px; padding: 16px; }
+  .facts__cards .stat { grid-template-columns: minmax(0, 1fr) minmax(0, 13ch); column-gap: 16px; }
+  .facts__cards .stat__num { font-size: clamp(2.6rem, 13vw, 3.8rem); }
   .stat__num { font-size: clamp(2.3rem, 11vw, 3.4rem); }
   .stat__label { font-size: 13.5px; }
 
@@ -1232,8 +1255,9 @@ html { -webkit-tap-highlight-color: transparent; }
 .ftr__links a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.5s var(--ease); padding-bottom: 2px; }
 @media (hover: hover) and (pointer: fine) {
   .ftr__links a:hover { text-decoration: none; background-size: 100% 1px; }
-  .stat { transition: border-color 0.5s var(--ease), background-color 0.5s var(--ease); }
-  .stat:hover { border-color: var(--ink); background: var(--mist); z-index: 1; }
+  /* On hover the rule above a figure turns to ink and the figure leans in a little. */
+  .stat:hover::after { transform: scaleX(1); }
+  .facts__cards .stat:hover .stat__num { transform: translateX(10px); }
   .strip__item img { transition: transform 1.2s var(--ease); }
   .strip__item:hover img { transform: scale(1.06); }
 }

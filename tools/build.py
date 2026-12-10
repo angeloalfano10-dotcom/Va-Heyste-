@@ -361,7 +361,7 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
 
     <section class="approach" id="approach" aria-labelledby="approach-title">
       <div class="intro">
-        <h2 class="statement statement--md" id="approach-title" data-split>Equity and debt investments of up to $100&nbsp;million in North America and Europe.</h2>
+        <h2 class="statement statement--md" id="approach-title" data-fill>Equity and debt investments of up to $100&nbsp;million in North America and Europe.</h2>
       </div>
       <div class="ways">{"".join(way(i, w) for i, w in enumerate(ways))}
       </div>
@@ -369,7 +369,7 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
 
     <section class="founders" id="founders" aria-labelledby="founders-title">
       <div class="intro">
-        <h2 class="statement statement--md" id="founders-title" data-split>Two founders with decades in principal investing, capital markets and M&amp;A.</h2>
+        <h2 class="statement statement--md" id="founders-title" data-fill>Two founders with decades in principal investing, capital markets and M&amp;A.</h2>
       </div>
       <div class="founders__grid">
         <a class="person" href="mike-weinmann/" data-person data-cursor="Read">
@@ -396,7 +396,7 @@ home = head(p, HOME_TITLE, HOME_DESC, "home", "/",
     </section>
 
     <section class="close" id="contact" aria-labelledby="close-title">
-      <h2 class="statement" id="close-title" data-split>We look forward to hearing from you.</h2>
+      <h2 class="statement" id="close-title" data-fill>We look forward to hearing from you.</h2>
       <span data-fade>{btn("contact/", "Contact a founding partner")}</span>
 {atlas()}
     </section>

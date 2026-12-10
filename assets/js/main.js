@@ -526,7 +526,8 @@
         var dotLine = dots[0].closest('.line');
         follow = function () {
           var drift = dotLine ? gsap.getProperty(dotLine, 'y') : 0;
-          gsap.set(wipe, { y: ty - r + (startY - w.scrollY) + drift });
+          var side = dotLine ? gsap.getProperty(dotLine, 'xPercent') / 100 * dotLine.offsetWidth + gsap.getProperty(dotLine, 'x') : 0;
+          gsap.set(wipe, { x: tx - r + side, y: ty - r + (startY - w.scrollY) + drift });
         };
         tl.add(function () { gsap.ticker.add(follow); }, lead);
       } else tl.set(wipe, { visibility: 'hidden' }, lead + 1.15);
@@ -564,9 +565,12 @@
     if (hero) {
       // As the page moves on, the headline lifts away line by line, each at its own pace,
       // and the words beside it step back, leaving the mountain to the statement.
+      // The lines part as you fly in: each rises at its own pace and slides to its own side,
+      // fading as it goes. xPercent, so the pointer's own drift (x) stays free.
+      var apart = [-16, 14, -9];
       $$('.line', hero).forEach(function (line, i) {
         gsap.to(line, {
-          y: -(90 + i * 110), ease: 'none',
+          y: -(90 + i * 110), xPercent: apart[i] || 0, opacity: 0, ease: 'power1.in',
           scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
         });
       });
@@ -590,39 +594,45 @@
      About: the statement resolves while the mountain opens like a window
      ------------------------------------------------------------------------ */
 
+  // A statement is there as a faint trace once it comes into view and fills in word by word
+  // as it passes up the screen, so the line reads at the pace you move. Opacity only.
+  // Off screen its words are not drawn at all.
+  function fillWords(el, start, end) {
+    var split = SplitText.create(el, { type: 'words', wordsClass: 'w' });
+    gsap.set(el, { opacity: 1 });
+    gsap.set(split.words, { opacity: 0 });
+    var fill = gsap.fromTo(split.words, { opacity: 0.13 }, {
+      opacity: 1, ease: 'none', stagger: 0.1, immediateRender: false,
+      scrollTrigger: { trigger: el, start: start || 'top 86%', end: end || 'top 38%', scrub: 0.5 }
+    });
+    ScrollTrigger.create({
+      trigger: el, start: 'top bottom',
+      onEnter: function () { if (!fill.progress()) gsap.set(split.words, { opacity: 0.13 }); },
+      onLeaveBack: function () { gsap.set(split.words, { opacity: 0 }); }
+    });
+  }
+
+  function initFills() {
+    $$('[data-fill]').forEach(function (el) { fillWords(el, 'top 88%', 'top 42%'); });
+  }
+
   function initAbout() {
     var section = $('[data-about]');
     if (!section) return;
     var media = $('[data-about-media]', section);
     var img = $('img', media);
     var statement = $('[data-words]', section);
-    var kicker = $('[data-about-kicker]', section);
+    fillWords(statement);
 
-    // The statement is there from the start as a faint trace and fills in word by word as
-    // it passes over the mountain, so the line reads at the pace you move. Opacity only.
-    var split = SplitText.create(statement, { type: 'words', wordsClass: 'w' });
-    gsap.set(statement, { opacity: 1 });
-    gsap.fromTo(kicker, { opacity: 0, y: 12 }, {
-      opacity: 1, y: 0, duration: 1, ease: EASE,
-      scrollTrigger: { trigger: statement, start: 'top 94%', once: true }
-    });
-    // Off screen the words are simply not drawn; they appear as a faint trace when the line
-    // comes into view and fill from there.
-    gsap.set(split.words, { opacity: 0 });
-    var fill = gsap.fromTo(split.words, { opacity: 0.13 }, {
-      opacity: 1, ease: 'none', stagger: 0.1, immediateRender: false,
-      scrollTrigger: { trigger: statement, start: 'top 86%', end: 'top 38%', scrub: 0.5 }
-    });
-    ScrollTrigger.create({
-      trigger: statement, start: 'top bottom',
-      onEnter: function () { if (!fill.progress()) gsap.set(split.words, { opacity: 0.13 }); },
-      onLeaveBack: function () { gsap.set(split.words, { opacity: 0 }); }
-    });
-
-    // The view settles from a slight zoom as the page moves over it. A transform only.
-    gsap.fromTo(img, { scale: 1.14 }, {
-      scale: 1, ease: 'none',
-      scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true }
+    // The page flies in towards the summit: the view closes on the peak and its cloud while
+    // the headline parts around it, and the statement is read against the summit itself.
+    // A transform on the photograph only, anchored on the peak.
+    gsap.fromTo(img, { scale: 1 }, {
+      scale: w.innerWidth < 860 ? 1.55 : 1.75, ease: 'power1.in', transformOrigin: '58% 27%',
+      scrollTrigger: {
+        trigger: section, start: 'top top', scrub: 0.6,
+        end: function () { return statement.getBoundingClientRect().top + w.scrollY - w.innerHeight * 0.4; }
+      }
     });
   }
 
@@ -889,6 +899,9 @@
       var circle = $('.pcircle', card);
       var photo = $('.pcircle__img', card);
       var words = $$('.person__text > *', card);
+      // North America arrives from the left, Europe from the right.
+      var from = card.parentNode.firstElementChild === card ? -14 : 14;
+      gsap.set(card, { xPercent: from });
       gsap.set(circle, { clipPath: 'circle(0% at 50% 50%)' });
       gsap.set(photo, { scale: 1.22 });
       gsap.set(words, { opacity: 0, y: 22 });
@@ -896,7 +909,8 @@
         trigger: card, start: 'top 80%', once: true,
         onEnter: function () {
           gsap.timeline()
-            .to(circle, { clipPath: 'circle(72% at 50% 50%)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' })
+            .to(card, { xPercent: 0, duration: 1.8, ease: 'expo.out' }, 0)
+            .to(circle, { clipPath: 'circle(72% at 50% 50%)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' }, 0)
             .to(photo, { scale: 1, duration: 2, ease: EASE }, 0.1)
             .to(words, { opacity: 1, y: 0, duration: 1.1, ease: EASE, stagger: 0.08 }, 0.7);
         }
@@ -1072,6 +1086,7 @@
     safe('accordions', initAccordions);
     safe('contents', initToc);
     safe('about', initAbout);
+    safe('fills', initFills);
     safe('stats', initStats);
     safe('ways', initWays);
     safe('people', initPeople);

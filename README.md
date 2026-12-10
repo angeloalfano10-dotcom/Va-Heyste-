@@ -29,11 +29,13 @@ Open <http://localhost:3000/>.
 
 GSAP (ScrollTrigger, SplitText) and Lenis, vendored in `assets/js/vendor/`. Everything is in `assets/js/main.js`.
 
-- **Opening:** one scene. A large headline sits over the high-key summit, full bleed (`tools/make-pale.py` makes the print). The mountain rises into place on arrival and holds still while the page scrolls over it: the headline lifts away line by line (the word "growth" widening as it goes), then the statement passes over the same view and fills in word by word. A first visit opens on the logo's circle alone on a white page; it breathes, floods the screen and lands as the headline's full stop.
+- **Opening:** one scene. A large headline sits over the high-key summit, full bleed (`tools/make-pale.py` makes the print). As you scroll, the view flies in towards the peak and its cloud while the headline's lines part to either side and fade (the word "growth" widening as it goes); the statement then fills in word by word against the summit itself. A first visit opens on the logo's circle alone on a white page; it breathes, floods the screen and lands as the headline's full stop.
 - **Reading:** headings and paragraphs rise line by line out of a mask. The about statement deepens from grey to navy word by word as a mountain photograph opens like a window.
 - **The Atlantic:** in the closing section, North America and Europe as a dot map with day and night as they are right now (from the sun's real position, refreshed every minute). A cyan arc joins the two regions and a small dot keeps crossing it; each founder's contact hangs from a line under their continent. `tools/make-map.py` builds `assets/data/atlantic.json` from Natural Earth (public domain, kept in `tools/data/`).
 - **Figures:** the numbers roll like an odometer, and divider lines draw themselves across as their row arrives.
-- **How we invest:** equity, debt and shared success side by side as one triptych of photographs (they are alternatives, not steps, so they read across rather than down a numbered list). Each photograph opens as it arrives and drifts slightly with the scroll.
+- **How we invest:** equity, debt and shared success side by side as one triptych of photographs (they are alternatives, not steps, so they read across rather than down a numbered list). Each photograph opens as it arrives and drifts slightly with the scroll; on a mouse, the photograph you point at comes forward and the others step back.
+- **Statements:** every section's statement fills in word by word as it passes up the screen, the same rhythm throughout.
+- **Founders:** Mike arrives from the left (North America) and Vincent from the right (Europe), each opening as a circle.
 - **Figures:** large numerals on fine rules that draw across as each row arrives; the digits turn like counter wheels.
 - **Founders:** each portrait opens as a circle from its centre. On a mouse it lifts slightly when chosen.
 - **Details:** the header hides on the way down and draws your progress along its foot; the menu is drawn down and its links rise from masks. On a mouse, labels roll, buttons pull towards the pointer and a small cyan cursor names the action.

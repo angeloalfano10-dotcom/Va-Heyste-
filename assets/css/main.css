@@ -425,7 +425,9 @@ h1, h2, h3 { font-weight: 400; }
 /* The opening is one scene. The mountain holds still while the page
    scrolls over it: first the headline, which lifts away, then the statement, which fills
    in word by word as it passes. Plain scrolling over a background that stays put. */
-.opening { position: relative; }
+.opening { position: relative; overflow-x: clip; }
+/* Founders slide in from the sides; nothing they do may widen the page. */
+.founders { overflow-x: clip; }
 /* The stage spans the whole opening; the view inside it holds still at the top of the
    screen and lets go exactly where the opening ends. */
 .opening__stage {
@@ -587,6 +589,13 @@ h1, h2, h3 { font-weight: 400; }
 .way h3 { font-size: clamp(1.7rem, 2.4vw, 2.6rem); line-height: 1.05; letter-spacing: -0.035em; font-weight: 400; }
 .way p { font-size: 17px; line-height: 1.55; max-width: 34ch; color: var(--slate); }
 .hero__title .grow { display: inline-block; }
+@media (hover: hover) and (pointer: fine) {
+  .way { transition: opacity 0.9s var(--ease); }
+  .way__pic img { transition: transform 1.6s var(--ease); }
+  .ways:hover .way { opacity: 0.42; }
+  .ways .way:hover { opacity: 1; }
+  .way:hover .way__pic img { transform: scale(1.06); }
+}
 
 /* --------------------------------------------------------------------------
    Founders
@@ -1077,6 +1086,7 @@ details[open] .plus::after { transform: rotate(0deg); }
 .motion-fallback [data-lines],
 .motion-fallback [data-split],
 .motion-fallback [data-words],
+.motion-fallback [data-fill],
 .motion-fallback [data-about-kicker],
 .motion-fallback [data-reveal-hero],
 .motion-fallback .hero__title .line > span,
@@ -1103,6 +1113,7 @@ details[open] .plus::after { transform: rotate(0deg); }
 .js-motion img[loading="lazy"] { opacity: 0; transition: opacity 0.9s var(--ease); }
 .js-motion img[loading="lazy"].is-in, .motion-fallback img[loading="lazy"] { opacity: 1; }
 .js-motion [data-words] { opacity: 0; }
+.js-motion [data-fill] { opacity: 0; }
 .js-motion [data-about-kicker] { opacity: 0; }
 .js-motion [data-reveal-hero] { opacity: 0; }
 .js-motion .atlas__hub { opacity: 0; }

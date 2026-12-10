@@ -5,7 +5,7 @@ SITE = "MVolution Partners"
 
 
 def pcircle(p, who, alt="", sizes="(max-width: 860px) 86vw, 34vw", eager=False, cls="pcircle"):
-    """A founder as a circle: soft grey by default, a navy and cyan duotone on hover."""
+    """A founder as a circle, in black and white on the site's soft grey."""
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
 
     def one(tone, role, a):
@@ -13,7 +13,7 @@ def pcircle(p, who, alt="", sizes="(max-width: 860px) 86vw, 34vw", eager=False, 
         return (f'<img class="pcircle__{role}" src="{src}-1000.webp" srcset="{src}-520.webp 520w, {src}-1000.webp 1000w" '
                 f'sizes="{sizes}" width="1000" height="1000" alt="{a}" {load}>')
 
-    return f'<span class="{cls}">{one("mist", "off", alt)}{one("cyan", "on", "")}</span>'
+    return f'<span class="{cls}">{one("mist", "img", alt)}</span>'
 
 
 def write(rel, html):

@@ -37,7 +37,7 @@ GSAP (ScrollTrigger, SplitText) and Lenis, vendored in `assets/js/vendor/`. Ever
 - **Reading:** headings and paragraphs rise line by line out of a mask. The about statement deepens from grey to navy word by word as a mountain photograph opens like a window.
 - **Figures:** the numbers roll like an odometer, and divider lines draw themselves across as their row arrives.
 - **How we invest:** a pinned stage. The photograph, shape, large word and terms change together, with a hairline progress under each tab.
-- **Founders:** each portrait opens as a circle from its centre. On a mouse it turns cyan when chosen; on a phone it turns cyan as it passes through the middle of the screen.
+- **Founders:** each portrait opens as a circle from its centre. On a mouse it lifts slightly when chosen.
 - **Details:** the header hides on the way down and draws your progress along its foot; the menu is drawn down and its links rise from masks. On a mouse, labels roll, buttons pull towards the pointer and a small cyan cursor names the action.
 - **Phones:** scrolling is native (the smooth-wheel library is mouse-only). Text is split only at the moment it is revealed and is put back afterwards, so the browser bar sliding in and out can never replay or hide it. The chapter stage lays out to whatever height it has.
 - **Fallbacks:** with reduced motion, or without JavaScript, every page is static and complete. If a motion module ever fails, nothing stays hidden.
@@ -50,4 +50,4 @@ Pages are generated from one script so the header, menu and footer stay identica
 python3 tools/build.py
 ```
 
-Edit `tools/build.py` (copy and structure), then run it to rewrite the HTML files. Copy comes from the firm's published materials and the founders' biographies. Founder portraits are circles baked in two tones (`assets/images/<name>-mist-*.webp` and `-cyan-*.webp`) from the high-resolution originals on the previous website.
+Edit `tools/build.py` (copy and structure), then run it to rewrite the HTML files. Copy comes from the firm's published materials and the founders' biographies. Founder portraits are black-and-white circles (`assets/images/<name>-mist-*.webp`) made from the high-resolution originals on the previous website.

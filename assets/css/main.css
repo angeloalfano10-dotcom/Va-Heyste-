@@ -179,7 +179,7 @@ h1, h2, h3 { font-weight: 400; }
 }
 .cursor__disc span { opacity: 0; transition: opacity 0.3s; }
 .cursor.is-link .cursor__disc { transform: scale(0.32); }
-.cursor.is-label .cursor__disc { transform: scale(1); }
+.cursor.is-label .cursor__disc { transform: scale(1); background: var(--ink); color: var(--white); }
 .cursor.is-label .cursor__disc span { opacity: 1; }
 .cursor.is-hidden .cursor__disc { transform: scale(0); }
 
@@ -683,7 +683,7 @@ h1, h2, h3 { font-weight: 400; }
 .person:last-child { grid-column: 7 / span 5; margin-top: clamp(60px, 14vh, 160px); }
 .person__photo { width: min(100%, 480px); }
 
-/* Founders are circles, like the logo: soft grey at rest, navy and cyan when chosen. */
+/* Founders are circles, like the logo, in black and white. */
 .pcircle {
   position: relative;
   display: block;
@@ -701,14 +701,13 @@ h1, h2, h3 { font-weight: 400; }
   height: 100%;
   display: block;
 }
-.pcircle__on { opacity: 0; transition: opacity 0.8s var(--ease); }
-.is-on .pcircle__on { opacity: 1; }
+/* A quiet response on hover: the whole circle lifts a touch. */
 @media (hover: hover) {
-  .person:hover .pcircle__on,
-  .person:focus-visible .pcircle__on,
-  .region:hover .pcircle__on,
-  .next:hover .pcircle__on,
-  .profile__photo:hover .pcircle__on { opacity: 1; }
+  .pcircle { transition: transform 0.9s var(--ease); }
+  .person:hover .pcircle,
+  .person:focus-visible .pcircle,
+  .region:hover .pcircle,
+  .next:hover .pcircle { transform: scale(1.03); }
 }
 .person__text { display: grid; gap: 12px; justify-items: start; }
 .person__text h3 { font-size: var(--t-h3); letter-spacing: -0.03em; line-height: 1.1; }

@@ -476,7 +476,7 @@
   function initPeople() {
     $$('[data-person]').forEach(function (card) {
       var circle = $('.pcircle', card);
-      var photo = $('.pcircle__off', card);
+      var photo = $('.pcircle__img', card);
       var words = $$('.person__text > *', card);
       gsap.set(circle, { clipPath: 'circle(0% at 50% 50%)' });
       gsap.set(photo, { scale: 1.22 });
@@ -490,10 +490,6 @@
             .to(words, { opacity: 1, y: 0, duration: 1.1, ease: EASE, stagger: 0.08 }, 0.7);
         }
       });
-      // Without a hover, the circle turns cyan as it passes through the middle of the screen.
-      if (!mouse) {
-        ScrollTrigger.create({ trigger: circle, start: 'center 64%', end: 'center 36%', toggleClass: { targets: card, className: 'is-on' } });
-      }
     });
     $$('.region .pcircle, .next .pcircle').forEach(function (c) {
       gsap.set(c, { clipPath: 'circle(0% at 50% 50%)' });

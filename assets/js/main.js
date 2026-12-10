@@ -53,7 +53,8 @@
 
   function initScroll() {
     if (!motion) return;
-    ScrollTrigger.config({ ignoreMobileResize: true, limitCallbacks: true });
+    // Every reveal must still happen when a jump (a link to #founders, say) passes it entirely.
+    ScrollTrigger.config({ ignoreMobileResize: true });
     // The wheel is smoothed with a mouse only. On phones native scrolling is smoother
     // than anything we can add, and it keeps the browser bar and the pinned sections in step.
     if (mouse && w.Lenis) {
@@ -301,8 +302,59 @@
       onEnter: function () {
         gsap.to(split.chars, { yPercent: 0, duration: 1.5, ease: EASE, stagger: 0.045 });
         gsap.to(dot, { scale: 1, duration: 1.2, ease: 'elastic.out(1, 0.55)', delay: 0.75 });
+        // Once it has risen, a breath runs through the name from left to right.
+        var sweep = { x: 0 };
+        gsap.to(sweep, {
+          x: 1, duration: 2, ease: 'power2.inOut', delay: 1.1,
+          onStart: measure,
+          onUpdate: function () { var r = mark.getBoundingClientRect(); point(r.left + r.width * (sweep.x * 1.2 - 0.1)); },
+          onComplete: release
+        });
       }
     });
+
+    // The letters nearest the pointer widen on the font's own width axis and the others give
+    // way, so the name keeps its length. Nothing is scaled: the type itself breathes.
+    var chars = split.chars, n = chars.length;
+    var cur = chars.map(function () { return 100; }), goal = cur.slice();
+    var centres = [], widths = [], total = 0, idle = true;
+    function measure() {
+      total = 0;
+      chars.forEach(function (c, i) {
+        var r = c.getBoundingClientRect();
+        // Width at the regular setting, so the balance below holds whatever is in motion.
+        widths[i] = r.width / ((cur[i] || 100) / 100);
+        centres[i] = r.left + r.width / 2;
+        total += widths[i];
+      });
+    }
+    function point(x) {
+      if (!centres.length) measure();
+      var reach = mark.clientWidth / n * 1.3, mean = 0, bumps = [];
+      for (var i = 0; i < n; i++) { var t = (x - centres[i]) / reach; bumps[i] = Math.exp(-t * t); mean += bumps[i] * widths[i]; }
+      mean /= total;
+      // Weighted by each letter's width, so what the near letters gain the far ones give back.
+      for (var j = 0; j < n; j++) goal[j] = 100 + 24 * (bumps[j] - mean);
+      wake();
+    }
+    function release() { for (var i = 0; i < n; i++) goal[i] = 100; wake(); }
+    function step() {
+      var moving = false;
+      for (var i = 0; i < n; i++) {
+        var nv = cur[i] + (goal[i] - cur[i]) * 0.12;
+        if (Math.abs(nv - goal[i]) < 0.05) nv = goal[i]; else moving = true;
+        if (nv !== cur[i]) { cur[i] = nv; chars[i].style.fontStretch = nv.toFixed(2) + '%'; }
+      }
+      if (!moving) { gsap.ticker.remove(step); idle = true; }
+    }
+    function wake() { if (idle) { idle = false; gsap.ticker.add(step); } }
+    w.addEventListener('resize', function () { centres = []; });
+    mark.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') measure(); });
+    mark.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') point(e.clientX); });
+    mark.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') release(); });
+    mark.addEventListener('touchstart', function (e) { measure(); point(e.touches[0].clientX); }, { passive: true });
+    mark.addEventListener('touchmove', function (e) { point(e.touches[0].clientX); }, { passive: true });
+    mark.addEventListener('touchend', release, { passive: true });
   }
 
   function initAccordions() {
@@ -547,6 +599,281 @@
   }
 
   /* ------------------------------------------------------------------------
+     The mist. A living fog over the mountain, drawn by the graphics card: it drifts
+     with the wind, moves faster while you scroll, lifts as the statement is read,
+     and parts wherever the pointer or a finger passes before slowly closing again.
+     It draws at low resolution (fog is soft), only while it is on screen, and steps
+     aside for the drawn cloud layers if WebGL is missing or the device struggles.
+     ------------------------------------------------------------------------ */
+
+  var MIST_VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+  var MIST_FS = [
+    '#ifdef GL_FRAGMENT_PRECISION_HIGH',
+    'precision highp float;',
+    '#else',
+    'precision mediump float;',
+    '#endif',
+    'varying vec2 v;',
+    'uniform float uAspect;',
+    'uniform float uWind;',
+    'uniform float uLift;',
+    'uniform float uRad;',
+    'uniform vec3 uPts[20];',
+    'uniform float uDens;',
+    'float hash(vec2 p){p=fract(p*vec2(234.34,435.345));p+=dot(p,p+34.23);return fract(p.x*p.y);}',
+    'float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 w=f*f*(3.-2.*f);',
+    '  return mix(mix(hash(i),hash(i+vec2(1.,0.)),w.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),w.x),w.y);}',
+    'float fbm(vec2 p){float s=0.,a=.5;for(int k=0;k<5;k++){s+=a*noise(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}',
+    'void main(){',
+    '  vec2 p=vec2(v.x*uAspect,v.y);',
+    '  float t=uWind;',
+    // a far sheet of haze lying between the peaks
+    '  float far=fbm(p*vec2(1.2,2.4)+vec2(t*.35,0.));',
+    // near billows, warped so they curl as they travel
+    '  vec2 q=vec2(fbm(p*1.25+vec2(t*.55,0.)),fbm(p*1.25+vec2(3.1,7.4)-vec2(t*.2,0.)));',
+    '  float near=fbm(p*1.9+q*1.7+vec2(t,0.));',
+    '  float low=smoothstep(.98,.08,v.y);',
+    '  float band=exp(-pow((v.y-.58)/.2,2.));',
+    '  float body=smoothstep(.36,.82,near+low*.46-.2)*(.5+.5*low);',
+    '  float haze=smoothstep(.42,.78,far)*band*.62;',
+    '  float dens=clamp(body+haze*(1.-body),0.,1.)*(1.-uLift*.5)*uDens;',
+    // where the pointer has passed, the mist opens, with soft and ragged edges
+    '  float open=0.;',
+    '  for(int k=0;k<20;k++){vec3 c=uPts[k];vec2 d=(v-c.xy)*vec2(uAspect,1.);open+=c.z*exp(-dot(d,d)/(uRad*uRad));}',
+    '  open=smoothstep(.12,1.,open+(near-.5)*.55);',
+    '  float a=dens*(1.-open*.94);',
+    // light from above: billow tops white, undersides a touch of cool grey
+    '  float under=smoothstep(.5,.95,near)*(.35+.65*low);',
+    '  vec3 col=mix(vec3(1.),vec3(.86,.885,.915),under*.55);',
+    '  gl_FragColor=vec4(col*a,a);',
+    '}'
+  ].join('\n');
+
+  function initMist() {
+    var section = $('[data-about]');
+    var media = section && $('[data-about-media]', section);
+    if (!media || !w.WebGLRenderingContext) return;
+
+    var canvas = d.createElement('canvas');
+    canvas.className = 'mist';
+    canvas.setAttribute('aria-hidden', 'true');
+    var gl = canvas.getContext('webgl', {
+      alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false,
+      powerPreference: 'low-power', preserveDrawingBuffer: false
+    });
+    if (!gl) return;
+
+    function compile(type, src) {
+      var sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      return sh;
+    }
+    var prog = gl.createProgram();
+    try {
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, MIST_VS));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, MIST_FS));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    } catch (err) {
+      if (w.console) console.warn('[mist] drawn clouds instead:', err);
+      return;
+    }
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var aPos = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+    var U = {};
+    ['uAspect', 'uWind', 'uLift', 'uRad', 'uPts', 'uDens'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+
+    media.appendChild(canvas);
+    // The drawn banks hand over to the live mist with a cross-fade, never a swap.
+    var banks = $$('.about__media .cloudwrap', section);
+    gsap.fromTo(canvas, { opacity: 0 }, { opacity: 1, duration: 1.4, ease: 'power2.inOut' });
+    gsap.to(banks, { opacity: 0, duration: 1.4, ease: 'power2.inOut', onComplete: function () { section.classList.add('has-mist'); } });
+
+    // Size: about half the screen's pixels. Fog has no hard edges, so nobody sees the difference.
+    var scale = mouse ? 0.5 : 0.42, aspect = 1;
+    function size() {
+      var cw = media.clientWidth, ch = media.clientHeight;
+      if (!cw || !ch) return;
+      canvas.width = Math.max(2, Math.round(cw * scale));
+      canvas.height = Math.max(2, Math.round(ch * scale));
+      aspect = cw / ch;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    size();
+    if (w.ResizeObserver) new ResizeObserver(size).observe(media);
+
+    // The trail: a soft brush follows the pointer and leaves openings that close over time.
+    var N = 20, LIFE = 2.8;
+    var pts = new Float32Array(N * 3), born = new Float32Array(N).fill(-99), px = new Float32Array(N), py = new Float32Array(N);
+    var head = 0, now = 0;
+    var target = null, brush = null;
+    function aim(cx, cy) {
+      var r = media.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      target = { x: (cx - r.left) / r.width, y: 1 - (cy - r.top) / r.height };
+      if (!brush) brush = { x: target.x, y: target.y, lx: -9, ly: -9 };
+    }
+    function rest() { target = null; brush = null; }
+    section.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') aim(e.clientX, e.clientY); }, { passive: true });
+    section.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') rest(); });
+    // A finger clears the mist as it scrolls the page through it.
+    section.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (t) aim(t.clientX, t.clientY); }, { passive: true });
+    section.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (t) aim(t.clientX, t.clientY); }, { passive: true });
+    section.addEventListener('touchend', rest, { passive: true });
+
+    // The mist lifts while the statement is read.
+    var lift = 0;
+    ScrollTrigger.create({
+      trigger: section, start: 'top 72%', end: 'top -55%',
+      onUpdate: function (self) { lift = self.progress; }
+    });
+
+    var visible = false;
+    new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }, { rootMargin: '80px 0px' }).observe(section);
+
+    var wind = Math.random() * 40, slow = 0, frames = 0, spent = 0;
+    function tick(time, delta) {
+      if (!visible || d.hidden) return;
+      var dt = Math.min(delta, 50) / 1000;
+      now += dt;
+      // A steady breeze, quickened by scrolling.
+      wind += dt * (0.045 + Math.min(scroll.vel, 60) * 0.0028);
+
+      if (target && brush) {
+        brush.x += (target.x - brush.x) * 0.22;
+        brush.y += (target.y - brush.y) * 0.22;
+        var dx = (brush.x - brush.lx) * aspect, dy = brush.y - brush.ly;
+        if (dx * dx + dy * dy > 0.0002) {
+          px[head] = brush.x; py[head] = brush.y; born[head] = now;
+          head = (head + 1) % N;
+          brush.lx = brush.x; brush.ly = brush.y;
+        }
+      }
+      for (var k = 0; k < N; k++) {
+        var age = now - born[k];
+        var s = age < 0 || age > LIFE ? 0 : Math.min(1, age / 0.18) * Math.pow(1 - age / LIFE, 1.6);
+        pts[k * 3] = px[k]; pts[k * 3 + 1] = py[k]; pts[k * 3 + 2] = s;
+      }
+
+      gl.uniform1f(U.uAspect, aspect);
+      gl.uniform1f(U.uWind, wind);
+      gl.uniform1f(U.uLift, lift);
+      gl.uniform1f(U.uRad, mouse ? 0.13 : 0.17);
+      gl.uniform1f(U.uDens, aspect < 1.2 ? 0.82 : 1);
+      gl.uniform3fv(U.uPts, pts);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      // If the device struggles, draw fewer pixels; if it still struggles, hand back to the drawn clouds.
+      if (frames < 90) {
+        frames++;
+        spent += delta;
+        if (frames === 90 && spent / frames > 26) {
+          slow++;
+          if (slow > 1 || scale <= 0.3) return stop();
+          scale = 0.3; size(); frames = 0; spent = 0;
+        }
+      }
+    }
+    function stop() {
+      gsap.ticker.remove(tick);
+      section.classList.remove('has-mist');
+      gsap.to(banks, { opacity: 1, duration: 0.8 });
+      gsap.to(canvas, { opacity: 0, duration: 0.8, onComplete: function () { if (canvas.parentNode) canvas.parentNode.removeChild(canvas); } });
+    }
+    canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); stop(); });
+    gsap.ticker.add(tick);
+  }
+
+  /* ------------------------------------------------------------------------
+     Small things that answer you back
+     ------------------------------------------------------------------------ */
+
+  // Each way of investing acts out its idea once it has assembled, and again on hover:
+  // the stake is drawn out, the debt steps down as it is repaid, the two circles meet.
+  function storyFor(way) {
+    var glyph = $('.glyph', way);
+    if (!glyph) return null;
+    var parts = $$('i', glyph);
+    return function () {
+      if (way._story && way._story.isActive()) return;
+      var tl = gsap.timeline();
+      if (glyph.classList.contains('glyph--equity')) {
+        tl.to(parts[1], { xPercent: 16, yPercent: -16, duration: 0.8, ease: 'expo.out' })
+          .to(parts[1], { xPercent: 0, yPercent: 0, duration: 1.2, ease: 'expo.inOut' }, 0.9);
+      } else if (glyph.classList.contains('glyph--debt')) {
+        tl.to(parts, { scaleY: 0.78, transformOrigin: '50% 100%', duration: 0.45, ease: 'power3.in', stagger: 0.08 })
+          .to(parts, { scaleY: 1, duration: 1.1, ease: 'elastic.out(1, 0.55)', stagger: 0.08 }, 0.42);
+      } else {
+        tl.to(parts[0], { xPercent: 22, duration: 0.9, ease: 'expo.inOut' })
+          .to(parts[1], { xPercent: -22, duration: 0.9, ease: 'expo.inOut' }, 0)
+          .to(parts, { xPercent: 0, duration: 1.2, ease: 'expo.inOut' }, 1.15);
+      }
+      way._story = tl;
+    };
+  }
+
+  // Figures roll once more when the pointer rests on them.
+  function reroll(el) {
+    $$('.rd__stack', el).forEach(function (stack, k, all) {
+      var digit = parseInt(stack.previousSibling.textContent, 10);
+      gsap.fromTo(stack, { yPercent: -digit * 5 }, {
+        yPercent: -(10 + digit) * 5, duration: 1 + (all.length - 1 - k) * 0.12, ease: 'expo.out', overwrite: true
+      });
+    });
+  }
+
+  function initDetails() {
+    // Pictures fade in as they arrive instead of appearing all at once.
+    $$('img[loading="lazy"]').forEach(function (img) {
+      var show = function () { img.classList.add('is-in'); };
+      if (img.complete && img.naturalWidth) show();
+      else { img.addEventListener('load', show, { once: true }); img.addEventListener('error', show, { once: true }); }
+    });
+
+    if (!mouse) return;
+
+    // The hero photograph and the headline sit at different depths under the pointer.
+    var heroPhoto = $('[data-hero-photo] img');
+    var heroLines = $$('.hero__title .line');
+    if (heroPhoto) {
+      var hx = gsap.quickTo(heroPhoto, 'x', { duration: 1.4, ease: 'power3' });
+      var hy = gsap.quickTo(heroPhoto, 'y', { duration: 1.4, ease: 'power3' });
+      var lx = heroLines.map(function (l) { return gsap.quickTo(l, 'x', { duration: 1.6, ease: 'power3' }); });
+      var hero = $('[data-hero]');
+      hero.addEventListener('pointermove', function (e) {
+        var cx = e.clientX / w.innerWidth - 0.5, cy = e.clientY / w.innerHeight - 0.5;
+        hx(cx * -18); hy(cy * -12);
+        lx.forEach(function (f, i) { f(cx * (6 + i * 4)); });
+      });
+      hero.addEventListener('pointerleave', function () { hx(0); hy(0); lx.forEach(function (f) { f(0); }); });
+    }
+
+    // Founders' portraits lean a little towards the pointer.
+    $$('[data-person]').forEach(function (card) {
+      var ph = $('.person__photo', card);
+      var px = gsap.quickTo(ph, 'x', { duration: 1, ease: 'power3' });
+      var py = gsap.quickTo(ph, 'y', { duration: 1, ease: 'power3' });
+      card.addEventListener('pointermove', function (e) {
+        var r = ph.getBoundingClientRect();
+        px((e.clientX - (r.left + r.width / 2)) * 0.04);
+        py((e.clientY - (r.top + r.height / 2)) * 0.04);
+      });
+      card.addEventListener('pointerleave', function () { px(0); py(0); });
+    });
+
+    // Figures roll again on hover.
+    $$('.stat').forEach(function (card) {
+      card.addEventListener('pointerenter', function () { var n = $('.stat__num', card); if (n && n._rolled) reroll(n); });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Founders: each portrait opens as a circle from its centre
      ------------------------------------------------------------------------ */
 
@@ -599,6 +926,7 @@
       var frame = $('.way__frame', way);
       var img = $('img', frame);
       var parts = $$('.glyph i', way);
+      var story = storyFor(way);
       gsap.set(frame, { clipPath: 'inset(50% 0% 50% 0%)' });
       gsap.set(img, { scale: 1.25 });
       gsap.set(parts, { scale: 0, transformOrigin: '50% 100%' });
@@ -608,13 +936,18 @@
           gsap.timeline()
             .to(frame, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', clearProps: 'clipPath' })
             .to(img, { scale: 1, duration: 2.1, ease: EASE }, 0)
-            .to(parts, { scale: 1, duration: 1.2, ease: 'expo.out', stagger: 0.1 }, 0.75);
+            .to(parts, { scale: 1, duration: 1.2, ease: 'expo.out', stagger: 0.1 }, 0.75)
+            .add(function () {
+              way._ready = true;
+              if (story) story();
+            }, 2.1);
         }
       });
       gsap.fromTo(img, { yPercent: -4 }, {
         yPercent: 4, ease: 'none',
         scrollTrigger: { trigger: way, start: 'top bottom', end: 'bottom top', scrub: true }
       });
+      if (mouse && story) $('.way__fig', way).addEventListener('pointerenter', function () { if (way._ready) story(); });
     });
   }
 
@@ -704,8 +1037,10 @@
       var t = e.target;
       var named = t.closest && t.closest('[data-cursor]');
       var link = t.closest && t.closest('a, button, summary');
+      var mist = t.closest && t.closest('.has-mist');
       if (named) { label.textContent = named.getAttribute('data-cursor'); c.className = 'cursor is-label'; }
-      else c.className = link ? 'cursor is-link' : 'cursor';
+      else if (link) c.className = 'cursor is-link';
+      else c.className = mist ? 'cursor is-lens' : 'cursor';
     });
   }
 
@@ -730,6 +1065,9 @@
     safe('accordions', initAccordions);
     safe('contents', initToc);
     safe('about', initAbout);
+    // The mist is prepared in a quiet moment after the opening, so it never costs a frame.
+    var mist = function () { try { initMist(); } catch (err) { if (w.console) console.warn('[mist]', err); } };
+    if (w.requestIdleCallback) w.requestIdleCallback(mist, { timeout: 1800 }); else setTimeout(mist, 900);
     safe('stats', initStats);
     safe('ways', initWays);
     safe('people', initPeople);
@@ -738,6 +1076,7 @@
     safe('bands', initBands);
     safe('rules', initRules);
     safe('mark', initMark);
+    safe('details', initDetails);
     safe('pointer', initPointer);
     var wait = 0.35;
     safe('intro', function () { wait = intro(); });

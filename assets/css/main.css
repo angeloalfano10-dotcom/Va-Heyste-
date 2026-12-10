@@ -182,6 +182,13 @@ h1, h2, h3 { font-weight: 400; }
 .cursor.is-label .cursor__disc { transform: scale(1); background: var(--ink); color: var(--white); }
 .cursor.is-label .cursor__disc span { opacity: 1; }
 .cursor.is-hidden .cursor__disc { transform: scale(0); }
+/* Over the mist the cursor becomes an open lens: you can clear the view with it. */
+.cursor.is-lens .cursor__disc {
+  transform: scale(0.7);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(17, 40, 76, 0.42);
+}
+.cursor__disc { transition: transform 0.5s var(--ease), background-color 0.4s var(--ease), box-shadow 0.4s var(--ease); }
 
 /* Underlined text link: the rule slides out and back on hover. */
 .ulink {
@@ -493,6 +500,16 @@ h1, h2, h3 { font-weight: 400; }
 .cloud--far { background-image: url("../images/clouds/bank-far.webp"); animation-duration: 150s; }
 .cloud--near { background-image: url("../images/clouds/bank-near.webp"); animation-duration: 90s; animation-direction: reverse; }
 @keyframes drift { to { transform: translate3d(-50%, 0, 0); } }
+/* With WebGL the mist is drawn live (see initMist), and the drawn banks step aside. */
+.mist {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.has-mist .about__media .cloudwrap { display: none; }
 html:not(.js-motion) .cloud, .no-motion .cloud { animation: none; }
 
 
@@ -1021,10 +1038,24 @@ details[open] .plus::after { transform: rotate(0deg); }
 }
 
 /* Figures roll like an odometer. The hidden copy holds the width and the baseline. */
-.rd { position: relative; display: inline-block; clip-path: inset(0 -0.12em); }
+/* Each digit turns in a window, like a counter wheel: the window is widened a little either
+   side for the figures' overhang, and fades at its top and bottom edges so a digit passing
+   through melts away rather than being cut. A digit at rest sits clear of the fade. */
+.rd {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.12em;
+  margin: 0 -0.12em;
+  clip-path: inset(0);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 9%, #000 91%, transparent 100%);
+}
 .rd__ph { visibility: hidden; font-style: normal; }
-.rd__stack { position: absolute; left: 0; top: 0; display: block; }
-.rd__stack i { display: block; font-style: normal; }
+/* The digits on the wheel are spaced well apart (1.5 lines rather than 0.9), so the next
+   one never grazes the window; the wheel is raised by the difference so a resting digit
+   sits exactly where the figure's own would. */
+.rd__stack { position: absolute; left: 0.12em; top: -0.3em; display: block; }
+.rd__stack i { display: block; font-style: normal; line-height: 1.5em; }
 
 /* Divider lines draw themselves across as their row arrives. The line is a background
    so its length can be animated; without motion it is the ordinary border. */
@@ -1081,6 +1112,9 @@ details[open] .plus::after { transform: rotate(0deg); }
 .js-motion [data-fade] { opacity: 0; }
 .js-motion [data-lines] { opacity: 0; }
 .js-motion [data-split] { opacity: 0; }
+/* Pictures arrive with a short fade rather than appearing all at once. */
+.js-motion img[loading="lazy"] { opacity: 0; transition: opacity 0.9s var(--ease); }
+.js-motion img[loading="lazy"].is-in, .motion-fallback img[loading="lazy"] { opacity: 1; }
 .js-motion [data-words] { opacity: 0; }
 .js-motion [data-about-kicker] { opacity: 0; }
 .js-motion [data-reveal-hero] { opacity: 0; }
